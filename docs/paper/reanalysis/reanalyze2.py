@@ -426,6 +426,91 @@ for name, path in [("ViT-L", f"{PILOT}/vjepa2/vjepa_probe.csv"), ("ViT-g", f"{BI
         R["R14"][f"{name}|{view}"] = row
         md.append(f"| {name}, {view} | " + " | ".join(f"{row[f'{f}|surprise_all']} / {row[f'{f}|surprise_ball']}" for f in ["freeze", "vanish", "reverse"]) + " |")
 
+# ---------- R15: layout handedness ----------
+md.append("\n## R15. Results by layout handedness\n")
+md.append("Handedness from the stimulus metadata: the side of the image (down = +y) to which the bending foil departs "
+          "from the true path at the end of the clip. Layouts s1 and s3 bend down the image, s2 is their mirror and bends up. "
+          "Event items use the primary rule.\n")
+md.append("| Model | Layouts | curved event items | curved clips toward / tangent / opposite | straight event items |\n|---|---|---|---|---|")
+
+
+def bend_down(m):
+    t = np.array(m["full_ball_xy_px"]); a = np.array(m["anomalous_impetus_ball_xy_px"]); k = min(len(t), len(a)) - 1
+    return bool(a[k, 1] > t[k, 1])
+
+
+hand = {}
+for iid, m in items.items():
+    if "anomalous_impetus_ball_xy_px" in m:
+        hand[iid] = "down" if bend_down(m) else "up"
+lay_hand = {}
+for iid, h in hand.items():
+    if "straight" not in iid:
+        lay_hand.setdefault(iid.split("_")[-1], set()).add(h)
+assert all(len(v) == 1 for v in lay_hand.values()), lay_hand
+lay_hand = {k: v.pop() for k, v in lay_hand.items()}
+gen["hand"] = gen.layout.map(lay_hand)
+R["R15"] = dict(layout_handedness=lay_hand)
+for m in NAMES:
+    out = {}
+    for h in ["down", "up"]:
+        d = gen[(gen.model == m) & (gen.hand == h)]
+        it = item_major(d); c, st = it[it.curved], it[~it.curved]
+        v = d[d.valid & d.curved]
+        clips = [int((v.label_strict == k).sum()) for k in VALID]
+        out[h] = dict(curved_items=(int(c.maj.sum()), len(c)), straight_items=(int(st.maj.sum()), len(st)), curved_clips=clips,
+                      rate=round(float(v.event.mean()), 3) if len(v) else None)
+        lays = "+".join(sorted(k for k, x in lay_hand.items() if x == h))
+        md.append(f"| {NAMES[m]} | {lays} (bend {h}) | {out[h]['curved_items'][0]}/{out[h]['curved_items'][1]} | "
+                  f"{' / '.join(map(str, clips))} | {out[h]['straight_items'][0]}/{out[h]['straight_items'][1]} |")
+    a, b = out["down"]["curved_items"], out["up"]["curved_items"]
+    out["p_two_sided"] = fisher_exact([[a[0], a[1] - a[0]], [b[0], b[1] - b[0]]]).pvalue
+    if out["down"]["rate"] is not None and out["up"]["rate"] is not None:
+        out["equal_weight_rate"] = round((out["down"]["rate"] + out["up"]["rate"]) / 2, 3)
+    R["R15"][m] = out
+md.append("")
+for m in NAMES:
+    o = R["R15"][m]
+    md.append(f"- {NAMES[m]}: curved event items, bend down vs bend up, two-sided Fisher p = {o['p_two_sided']:.2g}; "
+              f"valid curved-clip rate down {o['down']['rate']}, up {o['up']['rate']}, equal-weight mean {o.get('equal_weight_rate')}")
+
+# ---------- R16: 'stopped' outputs scored by direction ----------
+EXC = 30.0   # px of sideways excursion after the mouth, about one ball width in the 768-px frames
+md.append("\n## R16. 'Stopped' outputs scored by the direction of their movement\n")
+md.append(f"A clip labelled stopped is rescored when its ball moves at least {EXC:.0f} px sideways (about one ball width) "
+          "after the tube mouth: toward the bend (or, for the straight tube, the foil side) becomes an event, the other side "
+          "opposite-side. Smaller movements stay excluded as stalls. Everything else is unchanged.\n")
+md.append("| Model | stopped: toward / opposite / stall (curved) | stopped: toward / opposite / stall (straight) | items: curved vs straight, one-sided p |\n|---|---|---|---|")
+R["R16"] = {}
+
+
+def stopped_dir(r):
+    pts = np.array([p if p is not None else [np.nan, np.nan] for p in json.loads(r.path)], float)
+    q = post_mouth(pts, items[r.item_id])
+    if len(q) < 2:
+        return "stall"
+    hi, lo = np.nanmax(q[:, 1]), np.nanmin(q[:, 1])
+    if max(hi, -lo) < EXC:
+        return "stall"
+    return "toward" if hi >= -lo else "opposite"
+
+
+g2 = gen.copy()
+g2["stop_dir"] = None
+sel = g2.label_strict == "invalid_stopped"
+g2.loc[sel, "stop_dir"] = [stopped_dir(r) for _, r in g2[sel].iterrows()]
+g2.loc[g2.stop_dir == "toward", ["valid", "event"]] = [True, True]
+g2.loc[g2.stop_dir == "opposite", ["valid", "event"]] = [True, False]
+for m in NAMES:
+    d = g2[g2.model == m]
+    cnt = {c: [int(((d.stop_dir == k) & (d.curved == c)).sum()) for k in ["toward", "opposite", "stall"]] for c in [True, False]}
+    it = item_major(d); c, st = it[it.curved], it[~it.curved]
+    p = fisher_greater(int(c.maj.sum()), int((~c.maj).sum()), int(st.maj.sum()), int((~st.maj).sum()))
+    R["R16"][m] = dict(curved=cnt[True], straight=cnt[False], items=((int(c.maj.sum()), len(c)), (int(st.maj.sum()), len(st))), p=p,
+                       curved_clip_rate=round(float(d[d.valid & d.curved].event.mean()), 3))
+    md.append(f"| {NAMES[m]} | {' / '.join(map(str, cnt[True]))} | {' / '.join(map(str, cnt[False]))} | "
+              f"{int(c.maj.sum())}/{len(c)} vs {int(st.maj.sum())}/{len(st)}, p = {p:.3g} |")
+
 json.dump(R, open(os.path.join(HERE, "results2.json"), "w"), indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o))
 open(os.path.join(HERE, "tables2.md"), "w").write("# Reanalysis 2 (review of 29 Nov 2026)\n\n" + "\n".join(md) + "\n")
 print("\n".join(md))

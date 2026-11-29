@@ -123,3 +123,30 @@ Items (of 30) on which each manipulated future has higher prediction error than 
 | ViT-g, crop24 | 30 / 2 | 0 / 0 | 29 / 0 |
 | ViT-g, whole | 11 / 0 | 0 / 10 | 22 / 1 |
 | ViT-g, whole6 | 9 / 0 | 0 / 16 | 23 / 1 |
+
+## R15. Results by layout handedness
+
+Handedness from the stimulus metadata: the side of the image (down = +y) to which the bending foil departs from the true path at the end of the clip. Layouts s1 and s3 bend down the image, s2 is their mirror and bends up. Event items use the primary rule.
+
+| Model | Layouts | curved event items | curved clips toward / tangent / opposite | straight event items |
+|---|---|---|---|---|
+| LTX-Video 2B | s1+s3 (bend down) | 16/16 | 66 / 6 / 3 | 0/4 |
+| LTX-Video 2B | s2 (bend up) | 1/8 | 15 / 17 / 13 | 0/2 |
+| LTX-Video 13B | s1+s3 (bend down) | 12/16 | 32 / 4 / 5 | 0/4 |
+| LTX-Video 13B | s2 (bend up) | 8/8 | 22 / 0 / 0 | 1/1 |
+| Wan 2.2 | s1+s3 (bend down) | 0/7 | 0 / 6 / 1 | 0/2 |
+| Wan 2.2 | s2 (bend up) | 2/8 | 2 / 2 / 4 | 0/0 |
+
+- LTX-Video 2B: curved event items, bend down vs bend up, two-sided Fisher p = 2.3e-05; valid curved-clip rate down 0.88, up 0.333, equal-weight mean 0.607
+- LTX-Video 13B: curved event items, bend down vs bend up, two-sided Fisher p = 0.26; valid curved-clip rate down 0.78, up 1.0, equal-weight mean 0.89
+- Wan 2.2: curved event items, bend down vs bend up, two-sided Fisher p = 0.47; valid curved-clip rate down 0.0, up 0.25, equal-weight mean 0.125
+
+## R16. 'Stopped' outputs scored by the direction of their movement
+
+A clip labelled stopped is rescored when its ball moves at least 30 px sideways (about one ball width) after the tube mouth: toward the bend (or, for the straight tube, the foil side) becomes an event, the other side opposite-side. Smaller movements stay excluded as stalls. Everything else is unchanged.
+
+| Model | stopped: toward / opposite / stall (curved) | stopped: toward / opposite / stall (straight) | items: curved vs straight, one-sided p |
+|---|---|---|---|
+| LTX-Video 2B | 4 / 2 / 1 | 0 / 0 / 2 | 17/24 vs 0/6, p = 0.00289 |
+| LTX-Video 13B | 4 / 0 / 0 | 2 / 0 / 4 | 21/24 vs 2/6, p = 0.0157 |
+| Wan 2.2 | 0 / 0 / 0 | 0 / 0 / 0 | 2/15 vs 0/2, p = 0.772 |

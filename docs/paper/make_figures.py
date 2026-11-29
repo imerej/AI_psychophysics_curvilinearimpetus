@@ -1,6 +1,6 @@
 """Figures and statistics for the paper, computed only from existing results in the project folder.
 No model is run and no stimulus is generated."""
-import json, os, math
+import json, sys, os, math
 import numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -14,7 +14,10 @@ VLMS = os.path.join(REPO, "experiments", "vlm-small")                           
 STIM = os.path.join(REPO, "stimuli", "A1_3d")                                     # preview renders + meta3d.json
 # the v2 renders the models received (768x512, 24 fps; experiments/runpod-bigrun/get_stimuli.sh), if present
 STIM2 = os.environ.get("STIM_DIR", os.path.join(REPO, "experiments", "runpod-bigrun", "stim3d"))
-STIM2 = os.path.join(STIM2, "A1") if os.path.isdir(os.path.join(STIM2, "A1")) else None
+STIM2 = os.path.join(STIM2, "A1") if os.path.isdir(os.path.join(STIM2, "A1")) else STIM2
+if not os.path.isfile(os.path.join(STIM2, "A1_tube_c90_v120_s1", "meta3d.json")):
+    sys.exit(f"v2 stimuli not found in {STIM2}: run experiments/runpod-bigrun/get_stimuli.sh or set STIM_DIR "
+             "(stimuli/A1_3d is the older 480x320 render and is not used for the figures)")
 rng = np.random.default_rng(0)
 
 def item_boot(v, col, n_boot=5000):
@@ -102,7 +105,7 @@ HUM_CHOICE = {"spiral": (19, 72)}                  # McCloskey & Kohl 1983, Exp 
 # ---------- Figure 1: stimuli ----------
 fig, axs = plt.subplots(1, 5, figsize=(6.3, 1.15))
 for ax, s in zip(axs, SHAPES):
-    dd = f"{STIM2 or STIM}/A1_tube_{s}_v120_s1"; m = json.load(open(f"{dd}/meta3d.json"))
+    dd = f"{STIM2}/A1_tube_{s}_v120_s1"; m = json.load(open(f"{dd}/meta3d.json"))
     ax.imshow(Image.open(f"{dd}/still.png")); c = m["critical_frame"]; W1, H1 = Image.open(f"{dd}/still.png").size
     t = np.array(m["full_ball_xy_px"]); ax.plot(t[:c + 1, 0], t[:c + 1, 1], color="white", lw=0.8, ls=":")
     ax.plot(t[c:, 0], t[c:, 1], color=C[5], lw=1.4)
@@ -123,7 +126,7 @@ panels = [("LTX-Video 13B", big[big.model == "ltx13b"], "A1_tube_c270_v120_s2"),
 col = {"impetus": C[4], "no_bias": C[0], "centrifugal": C[1]}
 for ax, (nm, d, item) in zip(axs, panels):
     shape = item.split("_")[2]; v = item.split("_")[3]; sd = item.split("_")[4]
-    dd = f"{STIM2 or STIM}/{item}"; m = json.load(open(f"{dd}/meta3d.json")); k = 768 / m["size"][0]
+    dd = f"{STIM2}/{item}"; m = json.load(open(f"{dd}/meta3d.json")); k = 768 / m["size"][0]
     ax.imshow(Image.open(f"{dd}/still.png").resize((768, 512)), alpha=0.55); c = m["critical_frame"]
     t = np.array(m["full_ball_xy_px"]) * k; a = np.array(m["anomalous_impetus_ball_xy_px"]) * k
     ax.plot(t[c:, 0], t[c:, 1], color=C[5], lw=1.6); ax.plot(a[c:, 0], a[c:, 1], color=C[5], lw=1.2, ls="--")

@@ -697,5 +697,194 @@
    "vanish|surprise_ball": 16,
    "reverse|surprise_ball": 1
   }
+ },
+ "R15": {
+  "layout_handedness": {
+   "s2": "up",
+   "s1": "down",
+   "s3": "down"
+  },
+  "ltx2b": {
+   "down": {
+    "curved_items": [
+     16,
+     16
+    ],
+    "straight_items": [
+     0,
+     4
+    ],
+    "curved_clips": [
+     66,
+     6,
+     3
+    ],
+    "rate": 0.88
+   },
+   "up": {
+    "curved_items": [
+     1,
+     8
+    ],
+    "straight_items": [
+     0,
+     2
+    ],
+    "curved_clips": [
+     15,
+     17,
+     13
+    ],
+    "rate": 0.333
+   },
+   "p_two_sided": 2.311443959041213e-05,
+   "equal_weight_rate": 0.607
+  },
+  "ltx13b": {
+   "down": {
+    "curved_items": [
+     12,
+     16
+    ],
+    "straight_items": [
+     0,
+     4
+    ],
+    "curved_clips": [
+     32,
+     4,
+     5
+    ],
+    "rate": 0.78
+   },
+   "up": {
+    "curved_items": [
+     8,
+     8
+    ],
+    "straight_items": [
+     1,
+     1
+    ],
+    "curved_clips": [
+     22,
+     0,
+     0
+    ],
+    "rate": 1.0
+   },
+   "p_two_sided": 0.26218708827404474,
+   "equal_weight_rate": 0.89
+  },
+  "wan22": {
+   "down": {
+    "curved_items": [
+     0,
+     7
+    ],
+    "straight_items": [
+     0,
+     2
+    ],
+    "curved_clips": [
+     0,
+     6,
+     1
+    ],
+    "rate": 0.0
+   },
+   "up": {
+    "curved_items": [
+     2,
+     8
+    ],
+    "straight_items": [
+     0,
+     0
+    ],
+    "curved_clips": [
+     2,
+     2,
+     4
+    ],
+    "rate": 0.25
+   },
+   "p_two_sided": 0.46666666666666673,
+   "equal_weight_rate": 0.125
+  }
+ },
+ "R16": {
+  "ltx2b": {
+   "curved": [
+    4,
+    2,
+    1
+   ],
+   "straight": [
+    0,
+    0,
+    2
+   ],
+   "items": [
+    [
+     17,
+     24
+    ],
+    [
+     0,
+     6
+    ]
+   ],
+   "p": 0.0028899835796387515,
+   "curved_clip_rate": 0.675
+  },
+  "ltx13b": {
+   "curved": [
+    4,
+    0,
+    0
+   ],
+   "straight": [
+    2,
+    0,
+    4
+   ],
+   "items": [
+    [
+     21,
+     24
+    ],
+    [
+     2,
+     6
+    ]
+   ],
+   "p": 0.01573828470380194,
+   "curved_clip_rate": 0.866
+  },
+  "wan22": {
+   "curved": [
+    0,
+    0,
+    0
+   ],
+   "straight": [
+    0,
+    0,
+    0
+   ],
+   "items": [
+    [
+     2,
+     15
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "p": 0.7720588235294118,
+   "curved_clip_rate": 0.133
+  }
  }
 }

@@ -54,3 +54,23 @@ This version merges the edited manuscript (`impetus_paper_revised.pdf`) with our
 ## Added after the review response: Cosmos-Predict2 2B
 
 The Cosmos-Predict2 2B Video2World run finished after v4. It used Wan's conditioning: the final frame and the same prompt, one sample per item. Only 6 of 30 outputs were valid, and none on the straight control, so no comparison is possible. Inspection shows the ball often returning into the tube, stopping, vanishing or jumping. The paper reports this as a failure to continue motion from a still (§4.2, §5.4, Tables 2 and 4, abstract). Per-clip scores are in `reanalysis/cosmos2b_per_clip.csv`, from `experiments/runpod-bigrun/score_bigrun.py`.
+
+## Second round: factual slips and two new analyses
+
+A project review on 29 November found these errors in v4. They are now fixed:
+
+- **Input cutoff.** Inputs end on the last frame with the whole ball inside the tube. That is three frames before the mouth at 120 px/s and two at 200 px/s, not one (§4.2).
+- **Figure 1.** The v4 figure was already drawn from the v2 stills. But `make_figures.py` would silently fall back to the older `stimuli/A1_3d` render when the v2 inputs were missing. It now stops with an error instead.
+- **Table 1.** The McCloskey & Kohl 26% pools trials with and without a prior animation (19/72). The label now says so.
+- **Prompt.** Every LTX prompt calls the tube "curved", including on the straight control. This is now disclosed in §4.3 and the discussion. A rerun of the straight control with neutral wording is listed as a next test.
+- **Data availability.** It now says where the v2 inputs come from (`get_stimuli.sh`), that `stimuli/A1_3d` is an older render, that `STIM_DIR` is needed, and that the videos and a hashed archive are not yet available.
+- **Smaller slips.**
+  - The 2B and 13B runs also differed in precision and hardware (float16 on T4s vs bfloat16 on an A100).
+  - The ViT-g whole-frame 6 fps view is now described and is in Table 4.
+  - The vanish caption is corrected.
+  - The records table now states the handedness imbalance.
+
+Two analyses were added. Both are exploratory because they were chosen after seeing the outputs (`reanalyze2.py`, R15 and R16):
+
+- **Layout handedness** (§5.1, Table 3). Layouts 1 and 3 bend down the image, and layout 2 is their mirror. The LTX 2B effect is confined to the layouts that bend down: 16/16 vs 1/8 curved event items, two-sided p = 2 × 10⁻⁵. LTX 13B follows the bend in both. The abstract, limits and conclusions are qualified to match.
+- **Stopped outputs** (§5.3, Table 5 caption). The "stopped" label includes loops and sideways veers. These outputs were rescored by the side the ball moves to, counting only moves of at least 30 px. The 13B item test becomes 21/24 vs 2/6 (p = .016). The 2B test is unchanged.
