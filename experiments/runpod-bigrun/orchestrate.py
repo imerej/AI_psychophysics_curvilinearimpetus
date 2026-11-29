@@ -98,7 +98,10 @@ STAGES.update({
     "probe_wan":     ("Wan 2.2 again with hooks: ball tokens at 10 blocks (2 experts) x 2 steps", "30 stills x 1 seed = 30 videos + tokens", 4.1, 5.0),
     "probe_fit_wan": ("linear probes on Wan's tokens", "10 block-steps", 0.3, 0.8),
 })
-BATCH_RUNS = {"p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"}
+# prompt-confound control (asked for 29 Nov): every LTX prompt said "a curved metal tube", the straight tube included
+STAGES["ltx13b_neutral"] = ("LTX-Video 13B, same as ltx13b but the prompt says 'a metal tube' (no 'curved')",
+                            "30 clips x 3 seeds = 90 videos", 1.6, 2.5)
+BATCH_RUNS = {"p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9"}
 BATCH_CAP = 115.0                      # USD over ALL batch pods together; ~$15 of the ~$130 credit stays as reserve
 BATCH_MARGIN = 1.0                     # stop at $114: billing settles late and 6 pods bill at once
 BATCH_MAX_PRICE = 1.80                 # USD/h; a dearer pod is terminated at once. Caps are in dollars, so a dearer GPU
@@ -133,6 +136,7 @@ RUNS.update({
     # probing study: NOT launched; needs its own go-ahead
     "p7": dict(stages=["probe_ltx", "probe_fit_ltx", "probe_ablate"], setup_h=0.4, cap=9.0, disk=200, stim=["old"]),
     "p8": dict(stages=["probe_wan", "probe_fit_wan"], setup_h=0.3, cap=9.0, disk=200, stim=["old"]),
+    "p9": dict(stages=["ltx13b_neutral"], setup_h=0.4, cap=5.0, disk=150, stim=["old"]),
 })
 
 

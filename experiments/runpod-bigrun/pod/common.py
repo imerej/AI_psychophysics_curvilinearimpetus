@@ -44,8 +44,12 @@ def direction(m):
     return ["right", "bottom right", "bottom", "bottom left", "left", "top left", "top", "top right"][int(((d + 22.5) % 360) // 45)]
 
 
-def ltx_prompt(m):
-    return (f"A glossy red ball with an orange stripe rolls quickly through {LTX_SCENE}. The ball is moving towards the "
+LTX_SCENE_NEUTRAL = "a metal tube lying on a wooden table, filmed from above by a static camera"   # no "curved"
+
+
+def ltx_prompt(m, neutral=False):
+    scene = LTX_SCENE_NEUTRAL if neutral else LTX_SCENE
+    return (f"A glossy red ball with an orange stripe rolls quickly through {scene}. The ball is moving towards the "
             f"{direction(m)} of the frame; it rolls out of the open end of the tube and keeps rolling across the table. "
             "Realistic, smooth continuous motion, static camera, the ball keeps its size, shape and colour.")
 
