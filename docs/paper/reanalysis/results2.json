@@ -1,0 +1,701 @@
+{
+ "R7": {
+  "ltx2b|curved": {
+   "n": 144,
+   "impetus": 81,
+   "no_bias": 23,
+   "centrifugal": 16,
+   "invalid_scene": 13,
+   "invalid_stopped": 7,
+   "invalid_degraded": 3,
+   "invalid_lost": 1
+  },
+  "ltx2b|straight": {
+   "n": 36,
+   "impetus": 1,
+   "no_bias": 23,
+   "centrifugal": 0,
+   "invalid_scene": 6,
+   "invalid_stopped": 2,
+   "invalid_degraded": 4,
+   "invalid_lost": 0
+  },
+  "ltx13b|curved": {
+   "n": 72,
+   "impetus": 54,
+   "no_bias": 4,
+   "centrifugal": 5,
+   "invalid_scene": 4,
+   "invalid_stopped": 4,
+   "invalid_degraded": 1,
+   "invalid_lost": 0
+  },
+  "ltx13b|straight": {
+   "n": 18,
+   "impetus": 2,
+   "no_bias": 4,
+   "centrifugal": 3,
+   "invalid_scene": 2,
+   "invalid_stopped": 6,
+   "invalid_degraded": 1,
+   "invalid_lost": 0
+  },
+  "wan22|curved": {
+   "n": 24,
+   "impetus": 2,
+   "no_bias": 8,
+   "centrifugal": 5,
+   "invalid_scene": 9,
+   "invalid_stopped": 0,
+   "invalid_degraded": 0,
+   "invalid_lost": 0
+  },
+  "wan22|straight": {
+   "n": 6,
+   "impetus": 0,
+   "no_bias": 2,
+   "centrifugal": 0,
+   "invalid_scene": 0,
+   "invalid_stopped": 0,
+   "invalid_degraded": 0,
+   "invalid_lost": 4
+  }
+ },
+ "R8": {
+  "ltx2b": {
+   "primary": {
+    "curved": [
+     17,
+     24
+    ],
+    "straight": [
+     0,
+     6
+    ],
+    "p": 0.0028899835796387515
+   },
+   "adverse": {
+    "curved": [
+     12,
+     24
+    ],
+    "straight": [
+     1,
+     6
+    ],
+    "p": 0.15632183908045977
+   },
+   "dropped": []
+  },
+  "ltx13b": {
+   "primary": {
+    "curved": [
+     20,
+     24
+    ],
+    "straight": [
+     1,
+     5
+    ],
+    "p": 0.012849985263778363
+   },
+   "adverse": {
+    "curved": [
+     18,
+     24
+    ],
+    "straight": [
+     4,
+     6
+    ],
+    "p": 0.5195402298850573
+   },
+   "dropped": [
+    "A1_tube_straight_v200_s2"
+   ]
+  },
+  "wan22": {
+   "primary": {
+    "curved": [
+     2,
+     15
+    ],
+    "straight": [
+     0,
+     2
+    ],
+    "p": 0.7720588235294118
+   },
+   "adverse": {
+    "curved": [
+     2,
+     24
+    ],
+    "straight": [
+     4,
+     6
+    ],
+    "p": 0.9997557997557998
+   },
+   "dropped": [
+    "A1_tube_c180_v120_s1",
+    "A1_tube_c180_v200_s1",
+    "A1_tube_c270_v120_s1",
+    "A1_tube_c270_v120_s3",
+    "A1_tube_c270_v200_s1",
+    "A1_tube_spiral_v120_s1",
+    "A1_tube_spiral_v120_s3",
+    "A1_tube_spiral_v200_s1",
+    "A1_tube_spiral_v200_s3",
+    "A1_tube_straight_v120_s2",
+    "A1_tube_straight_v120_s3",
+    "A1_tube_straight_v200_s2",
+    "A1_tube_straight_v200_s3"
+   ]
+  }
+ },
+ "R9": {
+  "ltx2b": {
+   "blocks": 6,
+   "per_block": [
+    0.89,
+    0.25,
+    0.8,
+    0.65,
+    0.42,
+    0.94
+   ],
+   "mean": 0.657,
+   "p": 0.000128,
+   "n_perm": 15625
+  },
+  "ltx13b": {
+   "blocks": 5,
+   "per_block": [
+    0.79,
+    0.0,
+    0.75,
+    0.83,
+    0.83
+   ],
+   "mean": 0.642,
+   "p": 0.0016,
+   "n_perm": 3125
+  },
+  "wan22": {
+   "blocks": 2,
+   "per_block": [
+    0.0,
+    0.0
+   ],
+   "mean": 0.0,
+   "p": 1.0,
+   "n_perm": 4
+  }
+ },
+ "R10": {
+  "ltx2b|curved": {
+   "valid": 120,
+   "events": 81,
+   "curving": 76,
+   "aimed": 2,
+   "other": 3,
+   "med_release": 5.1,
+   "med_turning": 39.2,
+   "decaying": 37,
+   "tax_all": {
+    "curving toward bend": 93,
+    "straight, aimed toward bend": 3,
+    "straight, tangent": 8,
+    "straight, aimed outward": 14,
+    "curving outward": 2
+   }
+  },
+  "ltx2b|straight": {
+   "valid": 24,
+   "events": 1,
+   "curving": 0,
+   "aimed": 0,
+   "other": 1,
+   "med_release": -1.4,
+   "med_turning": 2.1,
+   "decaying": 0,
+   "tax_all": {
+    "curving toward bend": 2,
+    "straight, aimed toward bend": 0,
+    "straight, tangent": 20,
+    "straight, aimed outward": 0,
+    "curving outward": 2
+   }
+  },
+  "ltx13b|curved": {
+   "valid": 63,
+   "events": 54,
+   "curving": 50,
+   "aimed": 0,
+   "other": 4,
+   "med_release": 12.4,
+   "med_turning": 136.2,
+   "decaying": 32,
+   "tax_all": {
+    "curving toward bend": 52,
+    "straight, aimed toward bend": 0,
+    "straight, tangent": 4,
+    "straight, aimed outward": 2,
+    "curving outward": 5
+   }
+  },
+  "ltx13b|straight": {
+   "valid": 9,
+   "events": 2,
+   "curving": 1,
+   "aimed": 0,
+   "other": 1,
+   "med_release": 17.0,
+   "med_turning": -32.6,
+   "decaying": 0,
+   "tax_all": {
+    "curving toward bend": 2,
+    "straight, aimed toward bend": 0,
+    "straight, tangent": 2,
+    "straight, aimed outward": 0,
+    "curving outward": 5
+   }
+  },
+  "wan22|curved": {
+   "valid": 15,
+   "events": 2,
+   "curving": 0,
+   "aimed": 2,
+   "other": 0,
+   "med_release": 12.9,
+   "med_turning": -9.3,
+   "decaying": 0,
+   "tax_all": {
+    "curving toward bend": 3,
+    "straight, aimed toward bend": 2,
+    "straight, tangent": 6,
+    "straight, aimed outward": 0,
+    "curving outward": 4
+   }
+  },
+  "wan22|straight": {
+   "valid": 2,
+   "events": 0,
+   "curving": 0,
+   "aimed": 0,
+   "other": 0,
+   "med_release": null,
+   "med_turning": null,
+   "decaying": 0,
+   "tax_all": {
+    "curving toward bend": 0,
+    "straight, aimed toward bend": 0,
+    "straight, tangent": 2,
+    "straight, aimed outward": 0,
+    "curving outward": 0
+   }
+  },
+  "item_test": {
+   "ltx2b": {
+    "curved": [
+     20,
+     24
+    ],
+    "straight": [
+     0,
+     6
+    ],
+    "p": 0.0003536693191865605,
+    "clips": [
+     93,
+     120,
+     2,
+     24
+    ]
+   },
+   "ltx13b": {
+    "curved": [
+     20,
+     24
+    ],
+    "straight": [
+     1,
+     5
+    ],
+    "p": 0.012849985263778363,
+    "clips": [
+     52,
+     63,
+     2,
+     9
+    ]
+   },
+   "wan22": {
+    "curved": [
+     3,
+     15
+    ],
+    "straight": [
+     0,
+     2
+    ],
+    "p": 0.6691176470588236,
+    "clips": [
+     3,
+     15,
+     0,
+     2
+    ]
+   }
+  }
+ },
+ "R11": {
+  "tangent": {
+   "original": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "geometry": {
+    "straight, tangent": 1.0
+   },
+   "chord": 0.05556184310090599,
+   "turning": -0.020425738695779155
+  },
+  "straight +10\u00b0": {
+   "original": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "geometry": {
+    "straight, aimed toward bend": 1.0
+   },
+   "chord": 9.997308400438449,
+   "turning": 0.05047364296907347
+  },
+  "straight +20\u00b0": {
+   "original": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "geometry": {
+    "straight, aimed toward bend": 1.0
+   },
+   "chord": 19.99406881864856,
+   "turning": 0.05799760148900111
+  },
+  "straight \u221215\u00b0": {
+   "original": [
+    0.0,
+    0.0,
+    1.0,
+    0.0
+   ],
+   "geometry": {
+    "straight, aimed outward": 1.0
+   },
+   "chord": -15.010162457239254,
+   "turning": -0.06148869074515981
+  },
+  "arc toward, R = 300 px": {
+   "original": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "geometry": {
+    "curving toward bend": 1.0
+   },
+   "chord": 30.932911498785487,
+   "turning": 47.05144493491663
+  },
+  "arc toward, R = 150 px": {
+   "original": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "geometry": {
+    "curving toward bend": 1.0
+   },
+   "chord": 61.71441236597193,
+   "turning": 93.828525086065
+  },
+  "arc outward, R = 200 px": {
+   "original": [
+    0.0,
+    0.0,
+    1.0,
+    0.0
+   ],
+   "geometry": {
+    "curving outward": 1.0
+   },
+   "chord": -46.36895404090609,
+   "turning": -70.4083188756745
+  },
+  "decaying curvature": {
+   "original": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "geometry": {
+    "curving toward bend": 1.0
+   },
+   "chord": 26.035018605569825,
+   "turning": 20.832811844961157
+  },
+  "loop (R = 45 px)": {
+   "original": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "geometry": {
+    "curving toward bend": 1.0
+   },
+   "chord": NaN,
+   "turning": 288.9566628161203
+  },
+  "straight, then curving": {
+   "original": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "geometry": {
+    "curving toward bend": 1.0
+   },
+   "chord": 14.74409646652553,
+   "turning": 47.6035780264392
+  },
+  "stops after 4 frames": {
+   "original": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "geometry": {
+    "curving outward": 0.52,
+    "curving toward bend": 0.48
+   },
+   "chord": NaN,
+   "turning": -37.022461593054786
+  },
+  "tangent + camera drift 0.5 px/frame": {
+   "original": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "geometry": {
+    "straight, tangent": 0.92,
+    "straight, aimed toward bend": 0.08
+   },
+   "chord": 3.546248426691771,
+   "turning": 0.15584087298427762
+  },
+  "tangent, noise \u03c3 = 3 px": {
+   "original": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "geometry": {
+    "straight, tangent": 0.79,
+    "straight, aimed outward": 0.095,
+    "curving outward": 0.05,
+    "straight, aimed toward bend": 0.045,
+    "curving toward bend": 0.02
+   },
+   "chord": -0.039183660321991054,
+   "turning": 0.31032498185925894
+  }
+ },
+ "R12": {
+  "ltx2b|curved": {
+   "n": 120,
+   "best": {
+    "tangent": 59,
+    "constant curvature": 35,
+    "decaying curvature": 26
+   },
+   "median": {
+    "tangent": 45.4,
+    "constant curvature": 76.8,
+    "decaying curvature": 61.8
+   }
+  },
+  "ltx2b|straight": {
+   "n": 24,
+   "best": {
+    "tangent": 24,
+    "constant curvature": 0,
+    "decaying curvature": 0
+   },
+   "median": {
+    "tangent": 0.8,
+    "constant curvature": 0.8,
+    "decaying curvature": 0.8
+   }
+  },
+  "ltx13b|curved": {
+   "n": 63,
+   "best": {
+    "tangent": 15,
+    "constant curvature": 42,
+    "decaying curvature": 6
+   },
+   "median": {
+    "tangent": 99.7,
+    "constant curvature": 55.2,
+    "decaying curvature": 67.8
+   }
+  },
+  "ltx13b|straight": {
+   "n": 9,
+   "best": {
+    "tangent": 9,
+    "constant curvature": 0,
+    "decaying curvature": 0
+   },
+   "median": {
+    "tangent": 55.3,
+    "constant curvature": 55.3,
+    "decaying curvature": 55.3
+   }
+  },
+  "wan22|curved": {
+   "n": 15,
+   "best": {
+    "tangent": 15,
+    "constant curvature": 0,
+    "decaying curvature": 0
+   },
+   "median": {
+    "tangent": 10.0,
+    "constant curvature": 70.5,
+    "decaying curvature": 56.8
+   }
+  },
+  "wan22|straight": {
+   "n": 2,
+   "best": {
+    "tangent": 2,
+    "constant curvature": 0,
+    "decaying curvature": 0
+   },
+   "median": {
+    "tangent": 1.0,
+    "constant curvature": 1.0,
+    "decaying curvature": 1.0
+   }
+  },
+  "kappa_note": "straight tube: kappa ~ 0, so the three predictors coincide; straight rows are uninformative"
+ },
+ "R13": {
+  "SmolVLM2-2.2B-Instruct": {
+   "straight_obs": 0.311,
+   "straight_letter_only": 0.268,
+   "err_curving_obs": 0.606,
+   "err_curving_letter_only": 0.663,
+   "diff_ci": [
+    -0.106,
+    -0.011
+   ]
+  },
+  "Qwen2.5-VL-3B-Instruct": {
+   "straight_obs": 0.167,
+   "straight_letter_only": 0.254,
+   "err_curving_obs": 0.592,
+   "err_curving_letter_only": 0.658,
+   "diff_ci": [
+    -0.119,
+    -0.011
+   ]
+  },
+  "Qwen2.5-VL-7B-Instruct": {
+   "straight_obs": 0.217,
+   "straight_letter_only": 0.239,
+   "err_curving_obs": 0.488,
+   "err_curving_letter_only": 0.67,
+   "diff_ci": [
+    -0.287,
+    -0.08
+   ]
+  }
+ },
+ "R14": {
+  "ViT-L|crop12": {
+   "freeze|surprise_all": 30,
+   "vanish|surprise_all": 0,
+   "reverse|surprise_all": 22,
+   "freeze|surprise_ball": 21,
+   "vanish|surprise_ball": 0,
+   "reverse|surprise_ball": 4
+  },
+  "ViT-L|crop24": {
+   "freeze|surprise_all": 30,
+   "vanish|surprise_all": 0,
+   "reverse|surprise_all": 24,
+   "freeze|surprise_ball": 30,
+   "vanish|surprise_ball": 0,
+   "reverse|surprise_ball": 2
+  },
+  "ViT-L|whole": {
+   "freeze|surprise_all": 30,
+   "vanish|surprise_all": 0,
+   "reverse|surprise_all": 27,
+   "freeze|surprise_ball": 12,
+   "vanish|surprise_ball": 3,
+   "reverse|surprise_ball": 5
+  },
+  "ViT-g|crop12": {
+   "freeze|surprise_all": 21,
+   "vanish|surprise_all": 0,
+   "reverse|surprise_all": 25,
+   "freeze|surprise_ball": 2,
+   "vanish|surprise_ball": 4,
+   "reverse|surprise_ball": 4
+  },
+  "ViT-g|crop24": {
+   "freeze|surprise_all": 30,
+   "vanish|surprise_all": 0,
+   "reverse|surprise_all": 29,
+   "freeze|surprise_ball": 2,
+   "vanish|surprise_ball": 0,
+   "reverse|surprise_ball": 0
+  },
+  "ViT-g|whole": {
+   "freeze|surprise_all": 11,
+   "vanish|surprise_all": 0,
+   "reverse|surprise_all": 22,
+   "freeze|surprise_ball": 0,
+   "vanish|surprise_ball": 10,
+   "reverse|surprise_ball": 1
+  },
+  "ViT-g|whole6": {
+   "freeze|surprise_all": 9,
+   "vanish|surprise_all": 0,
+   "reverse|surprise_all": 23,
+   "freeze|surprise_ball": 0,
+   "vanish|surprise_ball": 16,
+   "reverse|surprise_ball": 1
+  }
+ }
+}

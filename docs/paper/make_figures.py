@@ -12,6 +12,18 @@ BIG = os.path.join(REPO, "experiments", "runpod-bigrun", "results-24nov")       
 PILOT = os.path.join(REPO, "experiments", "pilot", "v2")                         # LTX 2B and V-JEPA ViT-L runs
 VLMS = os.path.join(REPO, "experiments", "vlm-small")                             # small VLMs on Kaggle
 STIM = os.path.join(REPO, "stimuli", "A1_3d")                                     # preview renders + meta3d.json
+# the v2 renders the models received (768x512, 24 fps; experiments/runpod-bigrun/get_stimuli.sh), if present
+STIM2 = os.environ.get("STIM_DIR", os.path.join(REPO, "experiments", "runpod-bigrun", "stim3d"))
+STIM2 = os.path.join(STIM2, "A1") if os.path.isdir(os.path.join(STIM2, "A1")) else None
+rng = np.random.default_rng(0)
+
+def item_boot(v, col, n_boot=5000):
+    """95% interval for a pooled rate, resampling whole items (repeated samples of an item stay together)."""
+    it = v.groupby("item_id")[col].agg(["sum", "count"])
+    if len(it) == 0: return (np.nan, np.nan, np.nan)
+    s_, c_ = it["sum"].values, it["count"].values; idx = rng.integers(0, len(it), (n_boot, len(it)))
+    b = s_[idx].sum(1) / c_[idx].sum(1)
+    return s_.sum() / c_.sum(), np.percentile(b, 2.5), np.percentile(b, 97.5)
 HERE_ = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE_, "figures")
 C = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
@@ -78,6 +90,7 @@ vg = vj(f"{BIG}/vjepa_g_probe.csv"); vg["model"] = "ViT-g"
 vv = pd.concat([vl, vg])
 tab = vv.groupby(["model", "view", "shape"]).pref_curve.mean().unstack()
 cal = vv.groupby(["model", "view"]).cal.agg(["sum", "count"])
+calb = vv.groupby(["model", "view"]).cal_ball.agg(["sum", "count"])
 stats["vjepa_pref"] = {f"{a}|{b}": r.round(3).to_dict() for (a, b), r in tab.iterrows()}
 stats["vjepa_cal_ball"] = {f"{a}|{b}": int(v) for (a, b), v in vv.groupby(["model", "view"]).cal_ball.sum().items()}
 stats["vjepa_cal"] = {f"{a}|{b}": [int(r["sum"]), int(r["count"])] for (a, b), r in cal.iterrows()}
@@ -89,13 +102,13 @@ HUM_CHOICE = {"spiral": (19, 72)}                  # McCloskey & Kohl 1983, Exp 
 # ---------- Figure 1: stimuli ----------
 fig, axs = plt.subplots(1, 5, figsize=(6.3, 1.15))
 for ax, s in zip(axs, SHAPES):
-    dd = f"{STIM}/A1_tube_{s}_v120_s1"; m = json.load(open(f"{dd}/meta3d.json"))
-    ax.imshow(Image.open(f"{dd}/still.png")); c = m["critical_frame"]
+    dd = f"{STIM2 or STIM}/A1_tube_{s}_v120_s1"; m = json.load(open(f"{dd}/meta3d.json"))
+    ax.imshow(Image.open(f"{dd}/still.png")); c = m["critical_frame"]; W1, H1 = Image.open(f"{dd}/still.png").size
     t = np.array(m["full_ball_xy_px"]); ax.plot(t[:c + 1, 0], t[:c + 1, 1], color="white", lw=0.8, ls=":")
     ax.plot(t[c:, 0], t[c:, 1], color=C[5], lw=1.4)
     if "anomalous_impetus_ball_xy_px" in m:
         a = np.array(m["anomalous_impetus_ball_xy_px"]); ax.plot(a[c:, 0], a[c:, 1], color=C[4], lw=1.4, ls="--")
-    ax.set_xlim(0, 480); ax.set_ylim(320, 0); ax.set_xticks([]); ax.set_yticks([]); ax.set_title(SL[s], fontsize=8, color=INK)
+    ax.set_xlim(0, W1); ax.set_ylim(H1, 0); ax.set_xticks([]); ax.set_yticks([]); ax.set_title(SL[s], fontsize=8, color=INK)
     for sp in ax.spines.values(): sp.set_visible(False)
 fig.tight_layout(pad=0.2); fig.savefig(f"{OUT}/fig1_stimuli.pdf"); plt.close(fig)
 
@@ -106,11 +119,11 @@ def paths(d, item):
 fig, axs = plt.subplots(1, 3, figsize=(6.3, 1.75))
 panels = [("LTX-Video 13B", big[big.model == "ltx13b"], "A1_tube_c270_v120_s2"),
           ("LTX-Video 13B", big[big.model == "ltx13b"], "A1_tube_spiral_v200_s1"),
-          ("Wan 2.2 A14B", big[big.model == "wan22"], "A1_tube_c90_v120_s2")]
+          ("Wan 2.2 A14B", big[big.model == "wan22"], "A1_tube_c90_v120_s1")]
 col = {"impetus": C[4], "no_bias": C[0], "centrifugal": C[1]}
 for ax, (nm, d, item) in zip(axs, panels):
     shape = item.split("_")[2]; v = item.split("_")[3]; sd = item.split("_")[4]
-    dd = f"{STIM}/{item}"; m = json.load(open(f"{dd}/meta3d.json")); k = 768 / 480
+    dd = f"{STIM2 or STIM}/{item}"; m = json.load(open(f"{dd}/meta3d.json")); k = 768 / m["size"][0]
     ax.imshow(Image.open(f"{dd}/still.png").resize((768, 512)), alpha=0.55); c = m["critical_frame"]
     t = np.array(m["full_ball_xy_px"]) * k; a = np.array(m["anomalous_impetus_ball_xy_px"]) * k
     ax.plot(t[c:, 0], t[c:, 1], color=C[5], lw=1.6); ax.plot(a[c:, 0], a[c:, 1], color=C[5], lw=1.2, ls="--")
@@ -121,43 +134,66 @@ for ax, (nm, d, item) in zip(axs, panels):
     ax.set_title(f"{nm}, {SL[shape]} tube", fontsize=8, color=INK)
 from matplotlib.lines import Line2D
 hl = [Line2D([], [], color=C[5], lw=1.6, label="true exit"), Line2D([], [], color=C[5], ls="--", lw=1.2, label="curving foil"),
-      Line2D([], [], color=C[4], lw=1.1, label="keeps curving"), Line2D([], [], color=C[0], lw=1.1, label="straight"),
-      Line2D([], [], color=C[1], lw=1.1, label="bends outward"), Line2D([], [], color="#9a998f", ls=":", lw=1.1, label="excluded")]
+      Line2D([], [], color=C[4], lw=1.1, label="toward the bend"), Line2D([], [], color=C[0], lw=1.1, label="tangent-aligned"),
+      Line2D([], [], color=C[1], lw=1.1, label="opposite side"), Line2D([], [], color="#9a998f", ls=":", lw=1.1, label="excluded")]
 fig.legend(handles=hl, loc="lower center", ncol=6, frameon=False, fontsize=7, bbox_to_anchor=(0.5, -0.02))
 fig.tight_layout(pad=0.2, rect=(0, 0.08, 1, 1)); fig.savefig(f"{OUT}/fig2_paths.pdf", bbox_inches="tight", pad_inches=0.03); plt.close(fig)
 
-# ---------- Figure 3: main result ----------
-fig, ax = plt.subplots(figsize=(6.3, 2.5))
+# ---------- Figure 3: event rate among valid clips, and invalid share among all attempts ----------
+fig, axs = plt.subplots(1, 2, figsize=(6.3, 2.35), gridspec_kw=dict(width_ratios=[1.75, 1]))
 series = [("LTX-Video 2B", C[0], "o"), ("LTX-Video 13B", C[6], "s"), ("Wan 2.2 A14B", C[1], "D")]
 x = np.arange(5); off = {"LTX-Video 2B": -0.2, "LTX-Video 13B": 0.0, "Wan 2.2 A14B": 0.2}
+ax = axs[0]; stats["fig3_item_ci"] = {}
 for nm, cc, mk in series:
-    for i, s in enumerate(SHAPES):
-        k, n = rates[nm][s]
-        if n == 0: continue
-        p, lo, hi = wilson(k, n)
-        ax.errorbar(x[i] + off[nm], p * 100, yerr=[[max(0, (p - lo) * 100)], [max(0, (hi - p) * 100)]], fmt=mk, color=cc, ms=4.5 if n >= 5 else 3,
-                    mfc=cc if n >= 5 else "white", elinewidth=0.9, capsize=0, label=nm if i == 0 else None)
-ax.plot(x + 0.36, [0] * 5, "_", color=C[2], ms=7, mew=2, label="Qwen2.5-VL 72B (90 answers)")
-for s, (k, n) in HUM_DRAW.items():
-    i = SHAPES.index(s); p, lo, hi = wilson(k, n)
-    ax.errorbar(x[i] + 0.36, p * 100, yerr=[[(p - lo) * 100], [(hi - p) * 100]], fmt="*", color=INK, ms=7, elinewidth=0.9, label="People, drawing" if s == "c180" else None)
-k, n = HUM_CHOICE["spiral"]; p, lo, hi = wilson(k, n)
-ax.errorbar(x[4] + 0.46, p * 100, yerr=[[(p - lo) * 100], [(hi - p) * 100]], fmt="x", color=INK, ms=5, elinewidth=0.9, label="People, 6-choice")
-ax.set_xticks(x); ax.set_xticklabels([SL[s] for s in SHAPES]); ax.set_ylim(-5, 105); ax.set_ylabel("% keeps curving after the exit")
-ax.set_xlabel("tube shape"); ax.yaxis.grid(True, color=GRID, lw=0.5); ax.set_axisbelow(True)
-ax.legend(fontsize=7, frameon=False, loc="center left", bbox_to_anchor=(1.01, 0.5))
+    d = gens[nm]; v = d[d.label_strict.isin(VALID)].assign(imp=lambda q: q.label_strict == "impetus")
+    for i, s_ in enumerate(SHAPES):
+        vs = v[v["shape"] == s_]
+        if len(vs) == 0: continue
+        p, lo, hi = item_boot(vs, "imp"); n = len(vs)
+        stats["fig3_item_ci"][f"{nm}|{s_}"] = [round(p, 3), round(lo, 3), round(hi, 3), n]
+        ax.errorbar(x[i] + off[nm], p * 100, yerr=[[max(0, (p - lo) * 100)], [max(0, (hi - p) * 100)]], fmt=mk, color=cc,
+                    ms=4.5 if n >= 5 else 3, mfc=cc if n >= 5 else "white", elinewidth=0.9, capsize=0, label=nm if i == 0 else None)
+ax.set_xticks(x); ax.set_xticklabels([SL[q] for q in SHAPES]); ax.set_ylim(-5, 105); ax.set_yticks([0, 25, 50, 75, 100])
+ax.set_ylabel("% valid clips toward the bend")
+ax.yaxis.grid(True, color=GRID, lw=0.5); ax.set_axisbelow(True); ax.legend(fontsize=6.5, frameon=False, loc="upper left")
+ax.set_title("A  Deviation toward the bend, valid clips", fontsize=8, loc="left", color=INK)
+ax = axs[1]; stats["fig3_invalid"] = {}
+for j, (nm, cc, mk) in enumerate(series):
+    d = gens[nm]
+    for k_, cond in enumerate(["curved", "straight"]):
+        dd_ = d[(d["shape"] != "straight") if cond == "curved" else (d["shape"] == "straight")]
+        bad = int((~dd_.label_strict.isin(VALID)).sum()); n = len(dd_)
+        stats["fig3_invalid"][f"{nm}|{cond}"] = [bad, n]
+        xx = j + (k_ - 0.5) * 0.36
+        ax.bar(xx, 100 * bad / n, width=0.34, color=cc if cond == "curved" else "white", edgecolor=cc, lw=1)
+        ax.text(xx, 100 * bad / n + 2, f"{bad}/{n}", fontsize=5.5, color=INK, ha="center")
+ax.set_xticks(range(3)); ax.set_xticklabels(["LTX 2B", "LTX 13B", "Wan 2.2"]); ax.set_ylim(0, 80)
+ax.set_ylabel("% of attempts invalid"); ax.yaxis.grid(True, color=GRID, lw=0.5); ax.set_axisbelow(True)
+from matplotlib.patches import Patch
+ax.legend(handles=[Patch(facecolor=MUTED, edgecolor=MUTED, label="curved tubes"), Patch(facecolor="white", edgecolor=MUTED, label="straight tube")],
+          fontsize=6.5, frameon=False, loc="upper left")
+ax.set_title("B  Invalid among all attempts", fontsize=8, loc="left", color=INK)
 fig.tight_layout(pad=0.3); fig.savefig(f"{OUT}/fig3_main.pdf"); plt.close(fig)
 
 # ---------- Figure 4: judging readouts ----------
 fig, axs = plt.subplots(1, 2, figsize=(6.3, 2.9))
 ax = axs[0]; names = ["Qwen2.5-VL 3B", "Qwen2.5-VL 7B", "SmolVLM2 2.2B"]
+VLM_ID = {"Qwen2.5-VL 3B": "Qwen/Qwen2.5-VL-3B-Instruct", "Qwen2.5-VL 7B": "Qwen/Qwen2.5-VL-7B-Instruct", "SmolVLM2 2.2B": "HuggingFaceTB/SmolVLM2-2.2B-Instruct"}
+vresp = pd.read_csv(f"{VLMS}/vlm_responses.csv"); vresp = vresp[vresp.valid == 1].copy(); vtr = pd.read_csv(f"{VLMS}/trials.csv").set_index("trial")
+vresp["is_straight"] = vresp.category == "straight"
+pl = vresp.groupby(["model", "setting"]).letter.value_counts(normalize=True)
+vresp["e_straight"] = [sum(pl.get((r.model, r.setting, L), 0) for L in "ABCD" if vtr.loc[r.trial, f"opt_{L}"] == "straight") for r in vresp.itertuples()]
 for j, nm in enumerate(names):
     ys = []; los = []; his = []
+    rr = vresp[vresp.model == VLM_ID[nm]]
     for s in SHAPES:
-        r = g.loc[(nm, s)]; p, lo, hi = wilson(r.n_straight, r.n_valid); ys.append(p * 100); los.append((p - lo) * 100); his.append((hi - p) * 100)
+        vs = rr[rr["shape"] == s].rename(columns={"item": "item_id"}); p, lo, hi = item_boot(vs, "is_straight")
+        ys.append(p * 100); los.append((p - lo) * 100); his.append((hi - p) * 100)
     ax.errorbar(x + (j - 1) * 0.18, ys, yerr=[los, his], fmt="o-", color=C[j], ms=3.5, lw=1, elinewidth=0.8, label=nm)
+    lo_only = [100 * rr[rr["shape"] == s].e_straight.mean() for s in SHAPES]
+    ax.plot(x + (j - 1) * 0.18, lo_only, "_", color=C[j], ms=6, mew=1.2)
 ax.axhline(25, color=MUTED, ls="--", lw=0.8); ax.text(-0.3, 21, "chance", fontsize=6, color=MUTED, ha="left")
-ax.plot([4.35], [65], "*", color=INK, ms=7, label="People, 6-choice (spiral)")
+ax.plot([], [], "_", color=MUTED, ms=6, mew=1.2, label="letter-only rule")
 ax.set_xticks(x); ax.set_xticklabels([SL[s] for s in SHAPES]); ax.set_ylim(0, 100); ax.set_ylabel("% correct (straight path)")
 ax.set_title("A  Small VLMs, 4-choice diagram", fontsize=8, loc="left", color=INK); ax.yaxis.grid(True, color=GRID, lw=0.5); ax.set_axisbelow(True)
 ax.legend(fontsize=6, frameon=False, loc="upper center", ncol=2, bbox_to_anchor=(0.5, -0.13))
@@ -165,7 +201,7 @@ ax = axs[1]
 rows = [("ViT-L", "crop12", C[0], "ViT-L, 512-px crop"), ("ViT-L", "crop24", C[2], "ViT-L, 256-px crop"),
         ("ViT-g", "crop24", C[6], "ViT-g, 256-px crop"), ("ViT-g", "whole", "#9a998f", "ViT-g, whole frame")]
 for j, (mdl, view, cc, lab) in enumerate(rows):
-    ys = [tab.loc[(mdl, view)][s] * 100 for s in SHAPES]; cs, cn = cal.loc[(mdl, view)]
+    ys = [tab.loc[(mdl, view)][s] * 100 for s in SHAPES]; cs, cn = calb.loc[(mdl, view)]
     ax.plot(x + (j - 1.5) * 0.12, ys, "o-" if cs / cn > 0.9 else "o:", color=cc, ms=3.5, lw=1, mfc=cc if cs / cn > 0.9 else "white",
             label=f"{lab} [{int(cs)}/{int(cn)}]")
 ax.axhline(50, color=MUTED, ls="--", lw=0.8); ax.text(-0.3, 52, "no preference", fontsize=6, color=MUTED, ha="left")
