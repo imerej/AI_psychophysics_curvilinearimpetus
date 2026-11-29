@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rehearsal of the Nov 2026 batch on this machine: no GPU, no Runpod, nothing spent.
 
-1. Guard test: launch() with a fake Runpod API. All six pods launch (their caps add up to $87 of the $114 stop);
+1. Guard test: launch() with a fake Runpod API. All eight pods launch (their caps add up to $105 of the $114 stop);
    a seventh launch that would pass the cap is refused; a pod priced above $1.80/h is terminated at once;
    a relaunch keeps the old pod's spending on the books.
 2. Parallel dry run: six fake pods (pod/server.py on ports 8101-8106, each with its own job folder) get the REAL
@@ -45,18 +45,18 @@ for run in sorted(O.BATCH_RUNS):
     O.launch(run)
 s = O.load()
 print(f"-> reserved ${O.batch_reserved(s):.2f}, free ${O.batch_left(s):.2f}")
-O.RUNS["p7"] = dict(O.RUNS["p6"], cap=30.0); O.BATCH_RUNS.add("p7")
+O.RUNS["p9"] = dict(O.RUNS["p6"], cap=30.0); O.BATCH_RUNS.add("p9")
 try:
-    O.launch("p7"); print("ERROR: p7 should have been refused")
+    O.launch("p9"); print("ERROR: p9 should have been refused")
 except SystemExit as e:
-    print("p7 refused as expected:", e)
+    print("p9 refused as expected:", e)
 O.terminate("p6"); FAKE_PRICE["p6"] = 2.50
 try:
     O.launch("p6"); print("ERROR: dear pod should have been terminated")
 except SystemExit as e:
     print("dear pod terminated as expected:", e)
 s = O.load(); print("records kept for p6:", sorted(k for k in s["runs"] if k.startswith("p6")))
-O.BATCH_RUNS.discard("p7"); del O.RUNS["p7"]; FAKE_PRICE.clear()
+O.BATCH_RUNS.discard("p9"); del O.RUNS["p9"]; FAKE_PRICE.clear()
 
 print("\n=== 2. six pods in parallel, stages --dry ===")
 O.save({"runs": {}})

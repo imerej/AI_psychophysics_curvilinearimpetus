@@ -14,7 +14,9 @@ to **$87**, and a shared guard stops everything at **$114** in total, so at leas
 | **p4** | 2 more models | CogVideoX-5B I2V ×3 seeds; LTX 13B from the still with Wan's prompt (input-matched control) | 6.5 | $9.1 | $12 |
 | **p5** | 3 curve | Curvature × speed grid: LTX 13B on 72 new tube items ×6 seeds, 3 more seeds on the 30 old ones, Qwen 72B on all 102 | 9.1 | $12.7 | $16 |
 | **p6** | 4 other errors | Trolley drop + pendulum cut (48 new items): LTX 13B ×3 seeds, Qwen 72B, Wan 2.2 ×1 seed | 9.2 | $12.9 | $16 |
-| | | **total** | **49 pod-h, ~9 h wall clock** | **~$69** | **$87** |
+| p7 | probing, LTX 13B | capture ball tokens (8 blocks × 2 steps, 90 clips), probes, ablation (120 clips) | 4.6 | $6.4 | $9 |
+| p8 | probing, Wan 2.2 | capture ball tokens (10 blocks × 2 steps, 30 clips), probes | 4.7 | $6.6 | $9 |
+| | | **total** | **58 pod-h, ~9 h wall clock** | **~$82** | **$105** |
 
 `python orchestrate.py plan-batch` prints this table from the code, stage by stage, with each stage's time limit.
 
@@ -92,3 +94,25 @@ python score_next.py all                             # results_next/scored/: mod
 ```
 Pods can also be launched one by one (`launch p3`, `start p3`). p1 to p4 only need the old stimuli, so they can start before
 the new renders are ready.
+
+## Probing study (p7, p8; prepared 29 Nov, NOT launched)
+Question: where does LTX 13B's impetus bias live? We re-generate clips exactly as in the main runs (same prompts, seeds
+and steps), with hooks on the DiT, and look at the video tokens around the ball.
+- **What is kept** (`pod/probe_common.py`): every 6th of LTX's 48 blocks (8 blocks) and every 8th block of both Wan
+  experts, at denoising steps 12 and 24 of 40, prompted branch of CFG only. Context latent frames: the 3×3 token mean
+  at the ball's true position. Post-exit latent frames: a 7×7 (LTX, 32 px tokens) or 11×11 (Wan, 16 px tokens) window
+  centred between the true and the impetus path. About 3.5 GB (LTX) and 4.5 GB (Wan); it stays on the pod.
+- **Probes** (`pod/stage_probe_fit.py`, on the pod): ridge regression, nested cross-validation with whole items held out.
+  In the tube: position, velocity, acceleration and curvature of the true path (LTX only; Wan sees one still).
+  After the exit, at the generated ball: the tube's signed exit curvature, speed, the made-up ball's velocity and the
+  clip's bend; the same exit curvature at the true path; a shuffled-items control; and whether the decoded curvature
+  goes with how much each clip bends (`r_pred_bend`).
+- **Ablation** (`pod/stage_probe_ablate.py`, LTX only): the exit-curvature direction of the 3 best blocks is set to its
+  mean in all post-exit tokens at every step; a random direction is the control. 30 items × 2 seeds × 2 conditions.
+  If the bend drops with the real direction and not with the random one, that direction carries the bias.
+  This is a simple one-direction projection, not a full concept-erasure method; say so in the paper.
+- **Expected result:** curvature decodable from the post-exit tokens in both models; in LTX it should go with the clip's
+  bend and its removal should straighten the path. In Wan, decodable but unused would point to the decoder side.
+- Hours: LTX ~60 s/clip with hooks (measured 54 s without), Wan ~7.6 min/clip; the probes run on the CPU in minutes.
+- Rehearsed with `--dry` (planted signals are recovered: exit curvature r² 0.75, velocity r² 0.5-0.6, shuffled < 0).
+- Launch, after the go-ahead: `python orchestrate.py launch p7` (and `p8`), approve the address, `start`, `watch`.

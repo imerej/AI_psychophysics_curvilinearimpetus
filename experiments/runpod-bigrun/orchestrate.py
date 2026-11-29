@@ -89,7 +89,16 @@ STAGES.update({
     "wan22_naive":  ("Wan 2.2 I2V on trolley drop + pendulum cut (still)", "48 stills x 1 seed = 48 videos", 6.0, 7.0),
     "vlm_naive":    ("Qwen2.5-VL 72B on trolley drop + pendulum cut", "48 items x 3 orders = 144 answers", 0.6, 1.2),
 })
-BATCH_RUNS = {"p1", "p2", "p3", "p4", "p5", "p6"}
+# probing study (asked for 29 Nov; prepared, NOT launched): what LTX 13B (bends) and Wan 2.2 (doesn't) encode about the
+# ball inside the DiT. See BATCH130.md and pod/probe_common.py. LTX capture ~60 s/clip, Wan ~7.6 min/clip (hooks add ~1%).
+STAGES.update({
+    "probe_ltx":     ("LTX 13B again with hooks: ball tokens at 8 blocks x 2 steps", "30 clips x 3 seeds = 90 videos + tokens", 1.8, 2.5),
+    "probe_fit_ltx": ("linear probes on LTX's tokens (position, velocity, curvature, exit curvature, bend)", "16 block-steps", 0.4, 1.0),
+    "probe_ablate":  ("LTX 13B with the exit-curvature direction projected out (vs a random direction)", "30 items x 2 seeds x 2 = 120 videos", 2.0, 2.8),
+    "probe_wan":     ("Wan 2.2 again with hooks: ball tokens at 10 blocks (2 experts) x 2 steps", "30 stills x 1 seed = 30 videos + tokens", 4.1, 5.0),
+    "probe_fit_wan": ("linear probes on Wan's tokens", "10 block-steps", 0.3, 0.8),
+})
+BATCH_RUNS = {"p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"}
 BATCH_CAP = 115.0                      # USD over ALL batch pods together; ~$15 of the ~$130 credit stays as reserve
 BATCH_MARGIN = 1.0                     # stop at $114: billing settles late and 6 pods bill at once
 BATCH_MAX_PRICE = 1.80                 # USD/h; a dearer pod is terminated at once. Caps are in dollars, so a dearer GPU
@@ -121,6 +130,9 @@ RUNS.update({
     # step 4: other naive-physics errors (trolley drop: straight-down belief; pendulum cut)
     "p6": dict(stages=["ltx13b_naive", "vlm_naive", "wan22_naive"], setup_h=0.4, cap=16.0, disk=220,
                stim=["next:B1,A3"]),
+    # probing study: NOT launched; needs its own go-ahead
+    "p7": dict(stages=["probe_ltx", "probe_fit_ltx", "probe_ablate"], setup_h=0.4, cap=9.0, disk=200, stim=["old"]),
+    "p8": dict(stages=["probe_wan", "probe_fit_wan"], setup_h=0.3, cap=9.0, disk=200, stim=["old"]),
 })
 
 
