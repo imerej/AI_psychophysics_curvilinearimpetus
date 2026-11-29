@@ -63,6 +63,7 @@ def reset_scene(fps, samples, engine):
         sc.cycles.samples = samples
         sc.cycles.use_denoising = True
         sc.cycles.max_bounces = 4
+        sc.render.use_persistent_data = True     # keep the static scene between frames (faster; same pixels)
         use_gpu(sc)
     sc.view_settings.view_transform = "Standard"   # crisp colours, no filmic wash-out
     world = bpy.data.worlds.new("world")
@@ -372,8 +373,9 @@ class Scene3D:
                 self.cart.location = ((sc["cart_x"][f] - 240) * S, 0, 0)
                 self.cart.keyframe_insert("location", frame=fr)
                 cxw = (sc["cart_x"][f] - 240) * S
+                hang = sc.get("ball_hang_y", sc["rail_y"] + 30)     # v2 next batch: bigger ball hangs lower
                 set_between(self.clamp, Vector((cxw, 0, self.rz - 0.2)),
-                            Vector((cxw, 0, (H - sc["rail_y"] - 30) * S + self.r)), fr)
+                            Vector((cxw, 0, (H - hang) * S + self.r)), fr)
                 set_visible(self.clamp, f <= sc["clamp_until_frame"], fr)
             if "double" in self.moving:
                 px, py = sc["pivot"]
@@ -411,6 +413,9 @@ def main():
     ap.add_argument("--samples", type=int, default=16)
     ap.add_argument("--engine", choices=["cycles", "eevee"], default="cycles")
     ap.add_argument("--no-anomalous", action="store_true")
+    ap.add_argument("--context-only", action="store_true",
+                    help="render only the frames the models are shown (up to the last context frame); the ball path of "
+                         "every version is still written to meta3d.json, which is all the scorer needs")
     ap.add_argument("--preview", action="store_true",
                     help="render only the critical frame of each item, to check the look quickly")
     args = ap.parse_args(argv)
@@ -435,7 +440,7 @@ def main():
         n = m["n_frames"]
         k = m["critical_frame"]
         versions = {"full": m["ball_xy"]}
-        if not args.no_anomalous and not args.preview:
+        if not args.no_anomalous and (not args.preview or args.context_only):
             for key in m:
                 if key.startswith("anomalous") and key.endswith("_xy"):
                     versions[key[:-3]] = m[key]
@@ -445,12 +450,15 @@ def main():
                     camera=dict(location=list(bpy.context.scene.camera.location),
                                 rotation_euler=list(bpy.context.scene.camera.rotation_euler),
                                 lens=bpy.context.scene.camera.data.lens),
-                    engine=args.engine, samples=args.samples, versions=list(versions),
+                    engine=args.engine, samples=args.samples, versions=list(versions), context_only=args.context_only,
                     note="ball_xy_px: ball centre projected to output pixels (y down)")
         for name, xy in versions.items():
             s3.animate(xy)
             fdir = os.path.join(d, "frames_" + name)
-            if args.preview:
+            if args.context_only:
+                if name == "full":
+                    render_range(fdir, 1, m["context_end_frame"] + 1)
+            elif args.preview:
                 render_range(fdir, k + 1, k + 1)
             elif name == "full":
                 render_range(fdir, 1, n)

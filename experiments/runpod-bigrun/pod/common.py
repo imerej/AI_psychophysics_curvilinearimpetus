@@ -115,6 +115,12 @@ def done(stage, info=None):
         json.dump(info or {}, fh)
 
 
+def skip_list(stage):
+    """Clip names a previous pod already made (stage_args/<stage>.skip, written by orchestrate.py from `skip_from`)."""
+    p = os.path.join(HERE, "stage_args", stage + ".skip")
+    return set(open(p).read().split()) if os.path.exists(p) else set()
+
+
 def is_done(stage):
     return os.path.exists(os.path.join(RUNS, stage, "DONE"))
 

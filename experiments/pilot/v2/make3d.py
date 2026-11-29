@@ -53,6 +53,12 @@ def assemble(out_dir, keep_frames=False):
         files = {}
         for name in m["versions"]:
             frames = sorted(glob.glob(os.path.join(d, "frames_" + name, "*.png")))
+            if m.get("context_only") and name == "full" and len(frames) == ctx + 1:
+                video(os.path.join(d, "context.mp4"), frames)            # what the models see; no full.mp4
+                files["context"] = "context.mp4"
+                shutil.copy(frames[m.get("still_frame", ctx)], os.path.join(d, "still.png"))
+                files["still"] = "still.png"
+                continue
             if len(frames) < m["n_frames"]:
                 if len(frames) == 1 and name == "full":  # preview mode
                     shutil.copy(frames[0], os.path.join(d, "still.png"))
@@ -65,7 +71,7 @@ def assemble(out_dir, keep_frames=False):
                 files["context"] = "context.mp4"
                 shutil.copy(frames[m.get("still_frame", ctx)], os.path.join(d, "still.png"))  # last context frame
                 files["still"] = "still.png"
-        if files and not keep_frames and "full" in files:
+        if files and not keep_frames and ("full" in files or m.get("context_only")):
             for name in m["versions"]:
                 shutil.rmtree(os.path.join(d, "frames_" + name), ignore_errors=True)
         m["files"] = files
@@ -84,6 +90,7 @@ def main():
     ap.add_argument("--engine", choices=["cycles", "eevee"], default="cycles",
                     help="eevee is much faster on a computer with a decent graphics card")
     ap.add_argument("--preview", action="store_true", help="one still per item only")
+    ap.add_argument("--context-only", action="store_true", help="only the context clip + still (what the models get)")
     ap.add_argument("--no-anomalous", action="store_true")
     ap.add_argument("--blender", default="", help="path to the Blender program")
     ap.add_argument("--keep-frames", action="store_true", help="keep the PNG frames after making the videos")
@@ -97,6 +104,8 @@ def main():
                "--items", args.items, "--samples", str(args.samples), "--engine", args.engine]
         if args.preview:
             cmd.append("--preview")
+        if args.context_only:
+            cmd.append("--context-only")
         if args.no_anomalous:
             cmd.append("--no-anomalous")
         print("running:", " ".join(f'"{c}"' if " " in c else c for c in cmd))
