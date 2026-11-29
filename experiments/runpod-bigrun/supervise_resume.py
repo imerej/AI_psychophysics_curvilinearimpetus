@@ -26,18 +26,21 @@ def stop(msg):
 while True:
     s = o.load(); r = s["runs"][run]
     up_h = (time.time() - r["launched"]) / 3600
-    try:
-        r["spent"] = round(max(r["balance0"] - o.balance(), up_h * r["price"]), 2); o.save(s)
-        over = o.followup_left(s) <= 0
-    except Exception as e:
-        print("balance check failed:", e, flush=True); over = False
+    # Spend is metered per pod (uptime x hourly price, +2% margin), not from the account balance: other pods on the
+    # same account (a separate batch) also lower the balance and must not count against this run's cap.
+    r["spent"] = round(up_h * r["price"] * 1.02, 2); o.save(s)
+    def pod_cost(x):
+        end = x.get("terminated") or time.time()
+        return (end - x["launched"]) / 3600 * x["price"] * 1.02
+    total = sum(pod_cost(x) for k, x in s["runs"].items() if k.split("_")[0] in o.FOLLOWUP_RUNS)
+    over = total >= o.FOLLOWUP_CAP - o.FOLLOWUP_MARGIN
     if r["spent"] >= r["cap"] or over:
         stop(f"BUDGET GUARD: spent ${r['spent']:.2f} (cap ${r['cap']}) -> terminated")
     status = get("status.txt")
     if status is None:
         time.sleep(60); continue
     last = status.strip().splitlines()[-1] if status.strip() else "(setting up)"
-    print(f"{time.strftime('%H:%M')} up {up_h:.2f} h, spent ~${r['spent']:.2f} / cap ${r['cap']}: {last}", flush=True)
+    print(f"{time.strftime('%H:%M')} up {up_h:.2f} h, spent ~${r['spent']:.2f} / cap ${r['cap']}; follow-ups ~${total:.2f}: {last}", flush=True)
     if "SELF-TERMINATE" in status:
         print("the pod terminated itself (backstop)", flush=True); sys.exit(0)
     if "SETUP FAILED" in status:
