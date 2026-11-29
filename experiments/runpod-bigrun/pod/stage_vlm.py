@@ -4,7 +4,7 @@ The options are worded by direction of travel, so they read the same for curved 
   straight on / bends to the left / bends to the right
 Each item is asked 3 times, the options rotated so each takes each letter once. Temperature 0.
 The answer is mapped to the same labels as the videos: impetus (bends the way the tube bent),
-centrifugal (the other way), no_bias (straight). For the straight tube, either bend counts as impetus.
+centrifugal (the other way), no_bias (straight). For the straight tube, a bend is labelled 'bend' (fixed 25 Nov; see below).
 Output: runs/vlm/answers.csv (one row per question; re-running asks only the missing ones)
    python stage_vlm.py [--model Qwen/Qwen2.5-VL-72B-Instruct-AWQ] [--items all] [--dry]
 
@@ -178,8 +178,8 @@ if jobs:
             # Map the choice to the study's labels:
             #   no letter found                  -> invalid
             #   "straight"                       -> no_bias     (correct physics: the ball goes straight on)
-            #   any bend after a STRAIGHT tube   -> impetus     (there is no tube curvature to compare with, so
-            #                                                    either side counts as "curving")
+            #   any bend after a STRAIGHT tube   -> bend        (there is no tube curvature to compare with; a
+            #                                                    chance-matched "curving" rate is bend / 2)
             #   bend towards the tube's side     -> impetus     (keeps curving the way the tube bent: the classic
             #                                                    human "curvilinear impetus" error)
             #   bend away from the tube's side   -> centrifugal (bends outward)
@@ -188,11 +188,12 @@ if jobs:
             # NOTE (code review, Nov 2026): the video scorer counts only ONE side as "curving" for the straight
             # tube (the side of its foil), while this line counts BOTH. A model answering at random therefore
             # scores 33% "curving" on curved tubes but 67% on the straight control, so the VLM's straight
-            # column is not comparable with the video models'. Left unchanged here, as the overnight run used it;
-            # report left/right separately, or compare with C.impetus_side(m) as for curved tubes, to fix it.
+            # column is not comparable with the video models'. FIXED 25 Nov for follow-up runs: such answers are now
+            # labelled "bend" (the 24 Nov answers.csv used "impetus"; all 90 of its answers were "straight", so no
+            # result changes).
             if not choice: label = "invalid"
             elif choice == "straight": label = "no_bias"
-            elif m["params"]["shape"] == "straight": label = "impetus"         # any bend after a straight tube
+            elif m["params"]["shape"] == "straight": label = "bend"            # straight tube: no impetus side; compare bend/2
             else: label = "impetus" if choice == C.impetus_side(m) else "centrifugal"
             w.writerow(dict(model=a.model, item_id=iid, shape=m["params"]["shape"], speed=m["params"]["speed"], order=o,
                             letter=mt.group(1) if mt else "", choice=choice, label=label, raw=t.strip()[:80]))

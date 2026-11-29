@@ -1,0 +1,26 @@
+agent,task,shape,bend,n_curving,n_valid,n_total
+LTX-Video 2B,generate (clip),c180,180,21,30,36
+LTX-Video 2B,generate (clip),c270,270,24,31,36
+LTX-Video 2B,generate (clip),c90,90,20,32,36
+LTX-Video 2B,generate (clip),spiral,405,16,27,36
+LTX-Video 2B,generate (clip),straight,0,1,24,36
+"Humans (drawing; McCloskey 1980, Kaiser 1986)",draw (still),straight,0,0,48,48
+"Humans (drawing; McCloskey 1980, Kaiser 1986)",draw (still),c180,180,16,48,48
+"Humans (drawing; McCloskey 1980, Kaiser 1986)",draw (still),spiral,405,24,47,47
+"Gemini Flash-Lite (image edit, by hand)",image (two frames),spiral,405,1,12,14
+Humans (6-choice; McCloskey & Kohl 1983),choose (still or animated),spiral,405,19,72,72
+Qwen2.5-VL 3B,choose 1 of 4 (still),c180,180,61,179,180
+Qwen2.5-VL 3B,choose 1 of 4 (still),c270,270,71,180,180
+Qwen2.5-VL 3B,choose 1 of 4 (still),c90,90,78,180,180
+Qwen2.5-VL 3B,choose 1 of 4 (still),spiral,405,56,180,180
+Qwen2.5-VL 3B,choose 1 of 4 (still),straight,0,83,180,180
+Qwen2.5-VL 7B,choose 1 of 4 (still),c180,180,38,180,180
+Qwen2.5-VL 7B,choose 1 of 4 (still),c270,270,27,180,180
+Qwen2.5-VL 7B,choose 1 of 4 (still),c90,90,48,180,180
+Qwen2.5-VL 7B,choose 1 of 4 (still),spiral,405,46,180,180
+Qwen2.5-VL 7B,choose 1 of 4 (still),straight,0,85,180,180
+SmolVLM2 2.2B,choose 1 of 4 (still),c180,180,76,179,180
+SmolVLM2 2.2B,choose 1 of 4 (still),c270,270,75,177,180
+SmolVLM2 2.2B,choose 1 of 4 (still),c90,90,88,180,180
+SmolVLM2 2.2B,choose 1 of 4 (still),spiral,405,70,179,180
+SmolVLM2 2.2B,choose 1 of 4 (still),straight,0,85,180,180

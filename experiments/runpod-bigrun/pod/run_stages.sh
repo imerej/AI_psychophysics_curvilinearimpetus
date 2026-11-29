@@ -9,7 +9,7 @@ export HF_HOME=/workspace/hf HF_HUB_ENABLE_HF_TRANSFER=1 JOB_DIR=$(pwd) PYTHONUN
 for spec in $1; do
   st=${spec%%:*}; hrs=${spec##*:}
   [ -f runs/$st/DONE ] && { echo "$(date +%T) $st already done" >> status.txt; continue; }
-  py=${PY_GEN:-/workspace/venv-gen/bin/python}; [ "$st" = "vlm" ] && py=${PY_VLM:-/workspace/venv-vlm/bin/python}
+  py=${PY_GEN:-/workspace/venv-gen/bin/python}; case "$st" in vlm|vlm4) py=${PY_VLM:-/workspace/venv-vlm/bin/python};; esac
   echo "$(date +%T) $st start (limit ${hrs} h)" >> status.txt
   timeout --signal=INT --kill-after=60 $(python3 -c "print(int(float('$hrs')*3600))") $py stage_$st.py ${STAGE_ARGS} >> runs_$st.log 2>&1
   rc=$?

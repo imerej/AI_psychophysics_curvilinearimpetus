@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Runs the slide 21 big run on Runpod from this workspace, with a budget guard.
+Follow-up runs 3-5 (25 Nov, not launched) are held under $10 IN TOTAL by the follow-up guard (FOLLOWUP_CAP).
 
   python orchestrate.py plan                 # what would run, estimated hours and cost (no spending)
   python orchestrate.py bundle               # write bundle.zip, exactly what `start` uploads (no spending)
@@ -47,13 +48,33 @@ STAGES = {
     "vlm":      ("Qwen2.5-VL 72B (AWQ 4-bit): pick straight / left / right", "30 items x 3 option orders = 90 answers", 0.7, 1.5),
     "cosmos2b": ("Cosmos-Predict2 2B: continue from the still", "30 stills x 2 seeds = 60 videos", 2.5, 3.5),
     "wan22":    ("Wan 2.2 I2V A14B, 480p: continue from the still", "30 stills x 1 seed = 30 videos", 4.0, 6.0),
+    # follow-ups proposed 25 Nov (NOT run; need approval). Hours from the 24 Nov run: LTX 13B 54 s/clip, Wan 7.5 min/clip
+    "vlm4":         ("Qwen2.5-VL 72B (AWQ): the 300 four-choice diagrams the small VLMs answered", "300 answers", 0.7, 1.5),
+    "ltx13b_still": ("LTX-Video 13B from the STILL with Wan's prompt (input-matched control)", "30 stills x 3 seeds = 90 videos", 1.6, 2.5),
+    "ltx13b_more":  ("LTX-Video 13B: seeds 3-5", "30 clips x 3 seeds = 90 videos", 1.6, 2.5),
+    "wan22_dir":    ("Wan 2.2 with LTX's direction prompt (prompt-matched control)", "30 stills x 1 seed = 30 videos", 3.9, 5.0),
+    "wan22_more":   ("Wan 2.2: seeds 1-2", "30 stills x 2 seeds = 60 videos", 7.8, 9.0),
 }
 # caps raised 23 Nov (run1 14 -> 16, run2 12 -> 11, total still <= 28): community had no A100 at launch time, so
 # run1 may run on secure cloud at $2.09/h (~7.1 h ~ $14.8)
 RUNS = {"run1": dict(stages=["vjepa_g", "vlm", "ltx13b", "cosmos2b"], setup_h=0.4, cap=16.0, disk=220),
         "run2": dict(stages=["wan22"], setup_h=0.3, cap=11.0, disk=150),
         # both runs on one pod: one proxy host to allow instead of two, one setup instead of two
-        "all": dict(stages=["vjepa_g", "vlm", "ltx13b", "cosmos2b", "wan22"], setup_h=0.4, cap=26.5, disk=280)}
+        "all": dict(stages=["vjepa_g", "vlm", "ltx13b", "cosmos2b", "wan22"], setup_h=0.4, cap=26.5, disk=280),
+        # follow-ups proposed 25 Nov (see FOLLOWUPS.md); none launched. ALL of them together are held under
+        # FOLLOWUP_CAP ($10) by the follow-up guard below; each run's own cap is cut to what is left of it.
+        "run3": dict(stages=["vlm4", "ltx13b_still", "ltx13b_more"], setup_h=0.4, cap=7.0, disk=220),
+        "run4": dict(stages=["cosmos2b"], setup_h=0.4, cap=3.0, disk=150, args="--seeds 1", hours={"cosmos2b": 1.3}),
+        "run5": dict(stages=["wan22_dir"], setup_h=0.3, cap=7.0, disk=150)}
+# (wan22_more, 2 more Wan seeds, ~$11, is not in any run: it cannot fit under the $10 follow-up cap.)
+
+# ---------------- follow-up spending guard: $10 over ALL follow-up runs together (asked for on 25 Nov) ----------------
+FOLLOWUP_RUNS = {"run3", "run4", "run5"}
+FOLLOWUP_CAP = 10.0                    # USD, hard ceiling over every follow-up run combined
+FOLLOWUP_MARGIN = 0.5                  # stop at $9.50: billing settles a few cents late, the watcher polls each minute
+FOLLOWUP_BALANCE0 = 131.09             # Runpod balance after the 24 Nov run; any drop below it counts as follow-up spend
+FOLLOWUP_MAX_PRICE = 1.40              # USD/h: follow-ups rent only community A100s; a dearer pod is terminated at once
+FOLLOWUP_GPUS = ["NVIDIA A100 80GB PCIe", "NVIDIA A100-SXM4-80GB"]
 PRICE = 1.19                            # USD/h, A100 80GB PCIe community (catalog, 23 Nov 2026); SXM is 1.39
 
 
@@ -86,8 +107,22 @@ def save(s):
 
 
 def est(run):
-    R = RUNS[run]; h = R["setup_h"] + sum(STAGES[s][2] for s in R["stages"])
-    return h, h * PRICE
+    R = RUNS[run]; h = R["setup_h"] + sum(R.get("hours", {}).get(s, STAGES[s][2]) for s in R["stages"])
+    return h, h * (FOLLOWUP_MAX_PRICE if run in FOLLOWUP_RUNS else PRICE)
+
+
+def followup_spent(s, b=None):
+    """Money spent on follow-ups so far: the larger of (a) what this machine's state records for follow-up runs and
+    (b) the drop of the Runpod balance below FOLLOWUP_BALANCE0. (b) works even on a fresh machine with no state.json,
+    and it counts ANY Runpod spending since 24 Nov against the cap, which errs on the safe side."""
+    rec = sum(r.get("spent", 0) for n, r in s["runs"].items() if n in FOLLOWUP_RUNS)
+    if b is None:
+        b = balance()
+    return round(max(rec, FOLLOWUP_BALANCE0 - b), 2)
+
+
+def followup_left(s, b=None):
+    return round(FOLLOWUP_CAP - FOLLOWUP_MARGIN - followup_spent(s, b), 2)
 
 
 def plan():
@@ -97,10 +132,14 @@ def plan():
         if run != "all": tot_h += h; tot_c += c
         print(f"\n{run}  (cap ${R['cap']:.0f}, pod disk {R['disk']} GB)  setup + downloads ~{R['setup_h']} h")
         for s in R["stages"]:
-            what, units, eh, lim = STAGES[s]
+            what, units, eh, lim = STAGES[s]; eh = R.get("hours", {}).get(s, eh)
+            if R.get("args"): units = f"{units} [{R['args']}]"
             print(f"  {s:9s} {what:58s} {units:38s} ~{eh:.1f} h  ~${eh * PRICE:.2f}  (limit {lim} h)")
         print(f"  total ~{h:.1f} h  ~${c:.2f}")
-    print(f"\nboth runs ~{tot_h:.1f} h ~${tot_c:.2f} at ${PRICE}/h; hard cap over both ${TOTAL_CAP}")
+    print(f"\nall runs ~{tot_h:.1f} h ~${tot_c:.2f}; hard cap over runs 1-2 ${TOTAL_CAP}")
+    fu = [(r, est(r)[1]) for r in RUNS if r in FOLLOWUP_RUNS]
+    print(f"follow-ups ({', '.join(f'{r} ~${c:.2f}' for r, c in fu)}) are held under ${FOLLOWUP_CAP:.0f} IN TOTAL "
+          f"(stop at ${FOLLOWUP_CAP - FOLLOWUP_MARGIN:.2f}); a run that does not fit in what is left is refused")
 
 
 def spent_total(s):
@@ -112,13 +151,23 @@ def launch(run):
     print(f"balance ${b:.2f}; {run} estimate ~{h:.1f} h ~${c:.2f}; cap ${RUNS[run]['cap']}; spent so far ${spent_total(s):.2f}")
     if b < c * 1.2:
         sys.exit("STOP: balance is below the estimate + 20%; nothing launched")
-    if spent_total(s) + RUNS[run]["cap"] > TOTAL_CAP:
+    cap_eff = RUNS[run]["cap"]
+    if run in FOLLOWUP_RUNS:
+        left = followup_left(s, b)
+        print(f"follow-up guard: spent ${followup_spent(s, b):.2f} of ${FOLLOWUP_CAP:.0f}; ${left:.2f} left before the ${FOLLOWUP_MARGIN} margin")
+        if c > left:
+            sys.exit(f"STOP: {run} is estimated at ~${c:.2f} (at ${FOLLOWUP_MAX_PRICE}/h) but only ${left:.2f} of the "
+                     f"${FOLLOWUP_CAP:.0f} follow-up budget is left; nothing launched")
+        cap_eff = min(cap_eff, left)
+    elif spent_total(s) + RUNS[run]["cap"] > TOTAL_CAP:
         sys.exit(f"STOP: this run's cap would pass the total cap ${TOTAL_CAP}; nothing launched")
     token = secrets.token_urlsafe(24)
     srv = base64.b64encode(open(os.path.join(HERE, "pod", "server.py"), "rb").read()).decode()
     q = """mutation($i: PodFindAndDeployOnDemandInput) { podFindAndDeployOnDemand(input: $i) { id costPerHr machine { gpuDisplayName } } }"""
     last = None
-    for cloud, gpu in [("COMMUNITY", g) for g in GPUS] + [("SECURE", g) for g in SECURE_GPUS]:
+    choices = ([("COMMUNITY", g) for g in FOLLOWUP_GPUS] if run in FOLLOWUP_RUNS      # no dearer fallbacks for follow-ups
+               else [("COMMUNITY", g) for g in GPUS] + [("SECURE", g) for g in SECURE_GPUS])
+    for cloud, gpu in choices:
         i = dict(cloudType=cloud, gpuCount=1, gpuTypeId=gpu, name=f"slide21-{run}", volumeInGb=RUNS[run]["disk"],
                  containerDiskInGb=30, minVcpuCount=8, allowedCudaVersions=CUDA_OK, minMemoryInGb=100, volumeMountPath="/workspace", ports="8000/http",
                  imageName=IMAGE,
@@ -133,8 +182,12 @@ def launch(run):
     else:
         sys.exit(f"no A100 80GB available right now ({last}); nothing launched")
     s["runs"][run] = dict(pod=p["id"], token=token, price=p["costPerHr"], gpu=p["machine"]["gpuDisplayName"],
-                          launched=time.time(), balance0=b, spent=0.0, fetched=[])
+                          launched=time.time(), balance0=b, spent=0.0, fetched=[], cap=cap_eff)
     save(s)
+    if run in FOLLOWUP_RUNS and float(p["costPerHr"]) > FOLLOWUP_MAX_PRICE:
+        terminate(run)
+        sys.exit(f"STOP: the pod costs ${p['costPerHr']}/h, above ${FOLLOWUP_MAX_PRICE}/h; terminated straight away")
+    print(f"run cap for {run}: ${cap_eff:.2f}")
     print(f"launched {p['id']} ({p['machine']['gpuDisplayName']}, ${p['costPerHr']}/h)")
     print(f"ALLOW HOST: {p['id']}-8000.proxy.runpod.net")
 
@@ -179,14 +232,16 @@ def start(run):
     data = bundle()
     print("upload", call(run, "POST", "/upload?name=bundle.zip", data=data, timeout=600).text, len(data) // 1024, "KB")
     stages = " ".join(f"{s}:{STAGES[s][3]}" for s in RUNS[run]["stages"])
-    need_vlm = "1" if "vlm" in RUNS[run]["stages"] else "0"
+    need_vlm = "1" if any(x.startswith("vlm") for x in RUNS[run]["stages"]) else "0"
     r = load()["runs"][run]
-    left = int(RUNS[run]["cap"] / r["price"] * 3600 - (time.time() - r["launched"]))      # seconds until the cap
+    left = int(r.get("cap", RUNS[run]["cap"]) / r["price"] * 3600 - (time.time() - r["launched"]))  # seconds until the cap
+    if left <= 0:
+        terminate(run); sys.exit("STOP: no money left under the cap; pod terminated")
     cmd = (f"cd /workspace/job && python3 -m zipfile -e bundle.zip . && chmod +x *.sh && "
            f"(nohup bash selfdestruct.sh {left} > /dev/null 2>&1 &) && "
            f"{{ NEED_VLM={need_vlm} bash setup.sh > setup.log 2>&1 || "
            f"{{ echo \"$(date +%T) SETUP FAILED (see setup.log)\" >> status.txt; exit 1; }}; }} && "
-           f"bash run_stages.sh '{stages}'")
+           f"STAGE_ARGS='{RUNS[run].get('args', '')}' bash run_stages.sh '{stages}'")
     print("start", call(run, "POST", "/run?name=main", data=cmd.encode()).text)
 
 
@@ -229,8 +284,14 @@ def watch(run, every=60):
             r["spent"] = round(max(r["balance0"] - b, up_h * r["price"]), 2); save(s)
         except Exception as e:
             print("balance check failed:", e, flush=True)
-        cap = RUNS[run]["cap"]
-        if r["spent"] >= cap or spent_total(s) >= TOTAL_CAP:
+        cap = r.get("cap", RUNS[run]["cap"])
+        over_followup = False
+        if run in FOLLOWUP_RUNS:
+            try:
+                over_followup = followup_left(s) <= 0
+            except Exception as e:
+                print("follow-up balance check failed:", e, flush=True)
+        if r["spent"] >= cap or over_followup or (run not in FOLLOWUP_RUNS and spent_total(s) >= TOTAL_CAP):
             print(f"BUDGET GUARD: spent ${r['spent']:.2f} (run cap ${cap}, total ${spent_total(s):.2f}/{TOTAL_CAP}) -> terminating", flush=True)
             fetch(run, [f"results_{st}.zip" for st in RUNS[run]["stages"]])
             terminate(run); return

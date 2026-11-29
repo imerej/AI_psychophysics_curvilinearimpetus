@@ -1,0 +1,6 @@
+agent,task,a,b,mu,mu_lo,mu_hi,mu_note,slope100,slope_lo,slope_hi,p_straight,p_spiral,p_spiral_lo,p_spiral_hi,weber,deviance,n_points
+LTX-Video 2B,generate (clip),-0.3591,0.0028,127.4186,13.598,198.6724,,0.2819,0.1331,0.4672,0.3597,0.783,0.6544,0.8904,2.7844,27.3494,5
+"Humans (drawing; McCloskey 1980, Kaiser 1986)",draw (still),-1.5932,0.0044,364.0263,303.256,457.5157,,0.4377,0.2963,0.6279,0.0556,0.5712,0.4318,0.7157,0.6277,10.0847,3
+Qwen2.5-VL 3B,choose 1 of 4 (still),-0.1153,-0.0009,,,,no 50% point in 0-1000 deg,-0.0905,-0.1509,-0.0249,0.4541,0.315,0.26,0.3735,,2.9677,5
+Qwen2.5-VL 7B,choose 1 of 4 (still),-0.334,-0.0015,,,,no 50% point in 0-1000 deg,-0.1528,-0.2204,-0.0924,0.3692,0.1704,0.1258,0.2144,,28.8069,5
+SmolVLM2 2.2B,choose 1 of 4 (still),-0.0409,-0.0006,,,,no 50% point in 0-1000 deg,-0.0584,-0.122,0.0016,0.4837,0.3908,0.3325,0.4473,,0.8118,5
