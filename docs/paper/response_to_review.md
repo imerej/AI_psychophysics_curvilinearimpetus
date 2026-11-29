@@ -50,3 +50,7 @@ This version merges the edited manuscript (`impetus_paper_revised.pdf`) with our
 4. Mechanistic scenes: a straight terminal segment, a visible versus continuing wall, and mirrored layouts.
 5. A pre-registered V-JEPA readout with an equivalence test, and VLM grounding controls.
 6. The author line, affiliations, a repository URL and commit, and an archived release with a DOI.
+
+## Added after the review response: Cosmos-Predict2 2B
+
+The Cosmos-Predict2 2B Video2World run finished after v4. It used Wan's conditioning: the final frame and the same prompt, one sample per item. Only 6 of 30 outputs were valid, and none on the straight control, so no comparison is possible. Inspection shows the ball often returning into the tube, stopping, vanishing or jumping. The paper reports this as a failure to continue motion from a still (§4.2, §5.4, Tables 2 and 4, abstract). Per-clip scores are in `reanalysis/cosmos2b_per_clip.csv`, from `experiments/runpod-bigrun/score_bigrun.py`.
