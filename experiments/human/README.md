@@ -23,14 +23,14 @@
 
 ### Running it
 1. Enter the participant number, physics level, age and gender. With **Automatic**, odd numbers get *no motion* and even numbers *trajectories*, so number people 1, 2, 3, … within each physics level.
-2. The participant does the rest. At the end the browser downloads `mk_spiral_p<number>_<condition>.csv` (a copy is kept in the browser's storage too).
+2. The participant does the rest. At the end the browser downloads `mk_spiral_<physics>_p<number>_<condition>.csv` (a copy is kept in the browser's storage too). Numbers restart in each physics level, so a person is identified by level + number.
 
 ### Scoring against their Table 2
 Put the CSVs in `human/data/`, then:
 ```
 python score_mk.py
 ```
-It prints correct / curvilinear / other per condition and per physics level next to their numbers (no motion 24 / 9 / 3, trajectories 23 / 10 / 3), a χ² of ours vs theirs, and no motion vs trajectories (it reproduces their χ²(2) = .07 from their counts). It writes `data/mk_summary.csv` and `data/mk_summary.png`.
+It prints correct / curvilinear / other per condition and per physics level next to their numbers (no motion 24 / 9 / 3, trajectories 23 / 10 / 3), a χ² of ours vs theirs, and no motion vs trajectories (it reproduces their χ²(2) = .07 from their counts). It writes `data/mk_summary.csv` and `data/mk_summary.png`. Two copies of the same session count once; two different records with the same level and number stop the scoring with a list of the files, so nobody is dropped silently.
 
 Tested with four simulated participants (both conditions, both languages, one wrong top-view answer): every screen worked, the CSVs were complete, and the scorer read them.
 

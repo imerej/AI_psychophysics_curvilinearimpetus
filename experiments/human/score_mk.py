@@ -13,6 +13,7 @@ import csv
 import glob
 import math
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CATS = ["correct", "curvilinear", "other"]
@@ -39,20 +40,44 @@ def counts(rows):
     return [sum(r["category"] == c for r in rows) for c in CATS]
 
 
+def one_record_per_participant(files_rows):
+    """Participants are numbered 1, 2, 3, ... within each physics level (see the start screen), so a person is
+    identified by (physics, participant), not by the number alone. Identical copies (the same session saved twice)
+    count once; different records with the same identity stop the scoring, so no answer is dropped silently.
+    files_rows: [(file name, row)]. Returns the rows, or None after printing the conflicts."""
+    by_id = {}
+    for name, r in files_rows:
+        by_id.setdefault((r["physics"], r["participant"]), []).append((name, r))
+    rows, conflicts, copies = [], [], 0
+    for (physics, pid), recs in sorted(by_id.items()):
+        if any(r != recs[0][1] for _, r in recs[1:]):
+            conflicts.append(f"  physics {physics}, participant {pid}: " + ", ".join(n for n, _ in recs))
+            continue
+        copies += len(recs) - 1
+        rows.append(recs[0][1])
+    if conflicts:
+        print("Different records share a physics level and participant number. Keep one per person "
+              "(or renumber) and rerun:\n" + "\n".join(conflicts))
+        return None
+    if copies:
+        print(f"{copies} identical duplicate record(s) counted once")
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=os.path.join(HERE, "data"))
     args = ap.parse_args()
     rows = []
     for f in sorted(glob.glob(os.path.join(args.data, "mk_spiral_*.csv"))):
-        rows += list(csv.DictReader(open(f, newline="")))
+        for r in csv.DictReader(open(f, newline="")):
+            rows.append((os.path.basename(f), r))
     if not rows:
         print("no mk_spiral_*.csv files in", args.data)
         return
-    seen = {}
-    for r in rows:   # a participant number counts once (the last file wins)
-        seen[r["participant"]] = r
-    rows = list(seen.values())
+    rows = one_record_per_participant(rows)
+    if rows is None:
+        sys.exit(1)
 
     out = []
     print(f"{len(rows)} participants\n")

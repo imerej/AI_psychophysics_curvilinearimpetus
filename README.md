@@ -16,15 +16,15 @@ AI video models are now used as learned simulators of the physical world, but th
 | **V-JEPA 2** (ViT-L, world model) | Which ending is less surprising? | 8% prefer curving (2 / 24 items) | 1 / 6 |
 | Humans (McCloskey et al. 1980; McCloskey & Kohl 1983) | Draw / choose the path | 33% (C-tube) to 51% (spiral) drawn; 26% chosen | |
 
-- The **generator reproduces, and exceeds, the human error**: it curves on every tube shape (59 to 77%) and at both speeds, but almost never after a straight tube (Fisher exact, one-sided, p ≈ 4 × 10⁻⁹).
-- The **world model does not**: judging two endings, it finds the curving one *more* surprising. So the same input yields a human-like error when a model must *generate* the future but not when it *evaluates* it, echoing the human gap between predicting a path and judging a moving display.
+- The **generator reproduces, and exceeds, the human error**: it curves on every tube shape (59 to 77%) and at both speeds, but almost never after a straight tube (item level: 17 / 24 curved vs 0 / 6 straight items, one-sided Fisher exact p = .003; the pooled-clip p ≈ 4 × 10⁻⁹ treats repeated samples of the same item as independent and overstates it).
+- The **world model does not**: judging two endings, it finds the curving one *more* surprising. So the same input yields a human-like error when a model must *generate* the future but not when it *evaluates* it, echoing the human gap between predicting a path and judging a moving display. Caveat: these V-JEPA scores fail their own calibration checks (a ball that vanishes scores as *less* surprising than the true ending on most items), so they do not show that the model lacks the bias.
 
 Full numbers: [`experiments/pilot/v2/results_all/README.md`](experiments/pilot/v2/results_all/README.md). Write-up: CCN extended-abstract draft in [`docs/ccn-abstract/`](docs/ccn-abstract/).
 
 ## Method in one minute
 
-1. **Stimuli.** A red ball rolls through a tube on a table: straight (control), 90°, 180°, 270° arcs and a 1.1-turn spiral, × 2 speeds × 3 layouts = 30 items. Exact 2D physics from [`stimgen/`](stimgen/), re-rendered realistically in Blender ([`stimuli/A1_3d/`](stimuli/A1_3d/)). Every model input stops one frame **before** the ball leaves the tube, so nothing after the exit is shown.
-2. **Generation readout.** The video model continues the clip; we track the ball and compare the heading of its late path with the exit tangent. A turn of more than 5° towards the tube's bend is *curving*, more than 5° the other way *outward*, otherwise *straight*. Rules were fixed before any output was seen; clips where the ball vanishes, freezes or duplicates, or the tube deforms, are excluded and reported.
+1. **Stimuli.** A red ball rolls through a tube on a table: straight (control), 90°, 180°, 270° arcs and a 1.1-turn spiral, × 2 speeds × 3 layouts = 30 items. Exact 2D physics from [`stimgen/`](stimgen/), re-rendered realistically in Blender at 768 × 512, 24 fps (the "v2" set: [`experiments/pilot/v2/`](experiments/pilot/v2/); [`experiments/runpod-bigrun/get_stimuli.sh`](experiments/runpod-bigrun/get_stimuli.sh) downloads it). Every video input ends on the last frame in which the whole ball is still inside the tube (3 frames before its centre reaches the mouth at 120 px/s, 2 at 200 px/s), so nothing after the exit is shown.
+2. **Generation readout.** The video model continues the clip; we track the ball and compare the heading of its late path with the exit tangent. A turn of more than 5° towards the tube's bend is *curving*, more than 5° the other way *outward*, otherwise *straight*. The rules come from the pilot analysis code and were applied unchanged to every model (no time-stamped record shows that they preceded inspection of all outputs); clips where the ball vanishes, freezes or duplicates, or the tube deforms, are excluded and reported.
 3. **Evaluation readout.** The world model sees the context and two futures (true straight exit vs a curving foil); it "prefers curving" when the foil is less surprising (prediction error on the ball's patches).
 4. **Humans.** Browser experiments replicate McCloskey & Kohl (1983) with our exact spiral tube, plus a draw-the-path / which-looks-natural task on all 30 items, scored with the same classifier as the models.
 
@@ -37,7 +37,7 @@ Full numbers: [`experiments/pilot/v2/results_all/README.md`](experiments/pilot/v
 | Wan 2.2 I2V (A14B) | open video generator | RunPod A100/H100 | 🟡 script ready ([`experiments/runpod-wan/`](experiments/runpod-wan/)) |
 | Seedance (via fal.ai) | closed video generator | Kaggle notebook + API | 🟡 notebooks ready ([`experiments/pilot/v2/`](experiments/pilot/v2/)) |
 | Veo 3.1, Gemini image editing | closed | by hand | 🟡 prompts and frames ready ([`experiments/image-model-prompts/`](experiments/image-model-prompts/)) |
-| LTX-Video 13B, Wan 2.2, Cosmos-Predict2 2B, Qwen2.5-VL 72B, V-JEPA 2 ViT-g | open models, one big run | RunPod A100 80GB, $28 cap | 🟡 scripts ready, not launched ([`experiments/runpod-bigrun/`](experiments/runpod-bigrun/)) |
+| LTX-Video 13B, Wan 2.2, Cosmos-Predict2 2B, Qwen2.5-VL 72B, V-JEPA 2 ViT-g | open models, one big run | RunPod A100 80GB, $28 cap | ✅ ran 24 Nov except Cosmos, which failed at load ([`experiments/runpod-bigrun/results-24nov/`](experiments/runpod-bigrun/results-24nov/)) |
 | Humans | browser experiment | lab | 🟡 experiment built and tested, data collection next |
 
 ## Repository layout
@@ -46,10 +46,11 @@ Full numbers: [`experiments/pilot/v2/results_all/README.md`](experiments/pilot/v
 docs/                     research plan, literature, human baselines, study deck, CCN abstract draft
   ideas/                  the three initial research briefs
 stimgen/                  stimulus generator (exact 2D physics + Blender 3D render), demo set
-stimuli/A1_3d/            the 30 realistic tube items (context clip, still, true and curving futures)
+stimuli/A1_3d/            older 480x320, 16 fps preview render of the 30 items (its context clips run 2 frames
+                          past the exit); the reported runs used the v2 set (get_stimuli.sh)
 experiments/
   slide21_kaggle.ipynb    first run: LTX-Video + V-JEPA 2 on the 2D items (Kaggle)
-  analyze.py              ball tracker and pre-registered curving classifier
+  analyze.py              ball tracker and curving classifier
   inputs/                 2D model inputs for that run
   results-kaggle-run1/    its results
   pilot/v2/               3D re-render, full LTX run, V-JEPA probe, Seedance/fal.ai notebooks, results

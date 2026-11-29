@@ -367,10 +367,11 @@ function toCSV() {
     px_per_cm: (+P.px_per_cm).toFixed(2), time: P.start });
   return COLS.join(",") + "\n" + COLS.map((c) => `"${String(row[c] ?? "").replace(/"/g, '""')}"`).join(",") + "\n";
 }
-function fileName() { return `mk_spiral_p${P.participant}_${P.condition}.csv`; }
+// numbers restart in each physics level, so the level is part of the name and of the backup key
+function fileName() { return `mk_spiral_${P.physics}_p${P.participant}_${P.condition}.csv`; }
 function download() {
   const csv = toCSV();
-  try { localStorage.setItem("mk_spiral_" + P.participant, csv); } catch (e) {}
+  try { localStorage.setItem(`mk_spiral_${P.physics}_p${P.participant}`, csv); } catch (e) {}
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = fileName();
   document.body.appendChild(a); a.click(); a.remove();
