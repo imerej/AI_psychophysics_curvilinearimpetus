@@ -1,7 +1,7 @@
 # Big run results (24 Nov 2026, overnight)
 
 One community A100 SXM 80GB at $1.39/h, 5.9 h, **$8.23** (plus $1.39 lost the evening before while a first pod waited for network approval). Pod terminated; nothing billing.
-Raw outputs per model are in the subfolders; scored tables in `scored/` (summary.md, summary.csv, per_clip.csv), made with `score_bigrun.py` incl. the scene check.
+Raw outputs (videos, model answers) are not in the repository. The scored tables are in this folder (summary.md, summary.csv, per_clip.csv), made with `score_bigrun.py` incl. the scene check.
 
 ## Headline: "keeps curving" after leaving the tube (impetus)
 
