@@ -38,8 +38,11 @@ STIM_NEXT = os.path.join(HERE, "stim_next")
 TUBE_LEN = 300.0                          # scene px; every tube has this length, so exit curvature = sweep / length
 # model -> folders whose clips are pooled (relative to --old or results_next/<pod>)
 POOL = {"ltx13b": ["old:ltx13b", "p5:ltx13b_more"], "wan22": ["old:wan22", "p1:wan22_more"],
-        "cosmos2b": ["old:cosmos2b", "p2:cosmos2b"], "hunyuan15": ["p3:hunyuan15"], "kandinsky5": ["p3:kandinsky5"],
-        "cogvideox": ["p4:cogvideox"], "ltx13b_still": ["p4:ltx13b_still"], "ltx13b_neutral": ["p9:ltx13b_neutral"]}
+        "cosmos2b": ["old:cosmos2b", "p2:cosmos2b"], "hunyuan15": ["p3:hunyuan15", "q2:hunyuan15"], "kandinsky5": ["p3:kandinsky5", "q3:kandinsky5"],
+        "cogvideox": ["p4:cogvideox"], "ltx13b_still": ["p4:ltx13b_still"], "ltx13b_neutral": ["p9:ltx13b_neutral", "q1:ltx13b_neutral"],
+        "ltx13b_nodir": ["q1:ltx13b_nodir"], "ltx2b": ["q1:ltx2b"]}
+# the matched-height items (q1) are scored on their own stimulus folder: score_next.py matched
+MATCHED = {"ltx13b_matched": ["q1:ltx13b_matched"], "ltx2b_matched": ["q1:ltx2b_matched"]}
 NAIVE = {"ltx13b_naive": ("clip", 33, 24), "wan22_naive": ("still", 1, 16)}
 
 

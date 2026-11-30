@@ -139,6 +139,36 @@ RUNS.update({
     "p9": dict(stages=["ltx13b_neutral"], setup_h=0.4, cap=5.0, disk=150, stim=["old"]),
 })
 
+# ---------------- round 2 (30 Nov 2026, $40 approved): the batch guard now covers ONLY q1-q3 ----------------
+# p1-p9 are all terminated. Their books stay in state.json under "batch"; round 2 has its own start balance
+# (state key "batch_r2") and its own $40 cap. Pods now keep their results until their cap (not 90 min) and stop
+# themselves 30 min after launch if never started (see launch()).
+STAGES.update({
+    "ltx2b":          ("LTX-Video 2B (0.9.5, fp16) on the 30 items, the Oct 2B protocol, same pod as the 13B controls",
+                       "30 clips x 3 seeds = 90 videos", 0.5, 1.2),
+    "ltx13b_matched": ("LTX-Video 13B on the 24 matched-height items (exit at mid height, bends up or down)",
+                       "24 items x 3 seeds = 72 videos", 1.2, 2.0),
+    "ltx2b_matched":  ("LTX-Video 2B on the 24 matched-height items", "24 items x 3 seeds = 72 videos", 0.4, 1.0),
+    "ltx13b_nodir":   ("LTX-Video 13B, prompt with no 'curved' and no direction", "30 clips x 3 seeds = 90 videos", 1.5, 2.0),
+})
+ROUND1_RUNS = BATCH_RUNS
+RUNS.update({
+    # LTX controls: prompt confound first, then the layout test (2B baseline + matched-height items), then no direction
+    "q1": dict(stages=["ltx13b_neutral", "ltx2b", "ltx13b_matched", "ltx2b_matched", "ltx13b_nodir"], setup_h=0.4,
+               cap=10.0, disk=220, stim=["old"], hold="cap"),
+    # HunyuanVideo 1.5: the 58 clips p3 did not reach (10 min/clip on p3), straight controls first
+    "q2": dict(stages=["hunyuan15"], setup_h=0.4, cap=15.5, disk=150, stim=["old"], hold="cap",
+               hours={"hunyuan15": 9.9}, limits={"hunyuan15": 10.6}, stage_args={"hunyuan15": "--first straight,c90,spiral"},
+               skip_from={"hunyuan15": os.path.join(RESULTS_NEXT, "p3", "hunyuan15")},
+               units={"hunyuan15": "58 stills x seeds missing after p3 (straight first)"}),
+    # Kandinsky 5 Lite again (p3's clips were lost); speed unknown, the cap bounds it
+    "q3": dict(stages=["kandinsky5"], setup_h=0.4, cap=9.0, disk=150, stim=["old"], hold="cap",
+               hours={"kandinsky5": 4.0}, limits={"kandinsky5": 5.6}),
+})
+BATCH_RUNS = {"q1", "q2", "q3"}
+BATCH_CAP = 40.0                       # approved 30 Nov: "budget is 40$"; stop at $39
+BATCH_KEY = "batch_r2"
+
 
 def key():
     """RUNPOD_API_KEY from the environment (set in the cloud environment's settings), else ~/.runpod/config.toml."""
@@ -217,7 +247,7 @@ def batch_spent(s, b=None):
     balance since the batch's first launch (s["batch"]["balance0"]). (b) also counts any other Runpod spending in that
     time (e.g. another thread's pod), which errs on the safe side."""
     rec = sum(r.get("spent", 0) for n, r in s["runs"].items() if is_batch(n))
-    b0 = s.get("batch", {}).get("balance0")
+    b0 = s.get(BATCH_KEY, {}).get("balance0")
     if b0 is None:
         return round(rec, 2)
     if b is None:
@@ -278,6 +308,17 @@ def spent_total(s):
     return sum(r.get("spent", 0) for r in s["runs"].values())
 
 
+# the pod's start command: the job server, plus a timer ON THE POD that removes the pod 30 min after boot unless a run
+# was started (start() writes /workspace/job/STARTED first). So a pod nobody starts (address never approved, or this
+# machine gone) costs at most ~30 min, even with no watcher and no safety_timer.sh running here.
+DOCKER_ARGS = ("bash -c 'echo $SRV_B64 | base64 -d > /server.py && mkdir -p /workspace/job && "
+               "(sleep 1800; [ -f /workspace/job/STARTED ] || runpodctl remove pod $RUNPOD_POD_ID || "
+               "curl -s https://api.runpod.io/graphql -H \"Authorization: Bearer $RUNPOD_API_KEY\" "
+               "-H \"Content-Type: application/json\" -d \"{\\\"query\\\": \\\"mutation { podTerminate(input: "
+               "{podId: \\\\\\\"$RUNPOD_POD_ID\\\\\\\"}) }\\\"}\") > /workspace/notstarted.log 2>&1 & "
+               "JOB_DIR=/workspace/job python3 /server.py'")
+
+
 def launch(run):
     with locked():
         s = load(); h, c = est(run); b = balance(); batch = run in BATCH_RUNS
@@ -290,7 +331,7 @@ def launch(run):
         print(f"balance ${b:.2f}; {run} estimate ~{h:.1f} h ~${c:.2f}; cap ${RUNS[run]['cap']}; spent so far ${spent_total(s):.2f}")
         cap_eff = RUNS[run]["cap"]
         if batch:
-            s.setdefault("batch", {}).setdefault("balance0", b)
+            s.setdefault(BATCH_KEY, {}).setdefault("balance0", b)
             left = batch_left(s, b)
             live = sum(max(r.get("cap", 0) - r.get("spent", 0), 0) for n, r in s["runs"].items()
                        if n in BATCH_RUNS and not r.get("terminated"))
@@ -322,7 +363,7 @@ def launch(run):
             i = dict(cloudType=cloud, gpuCount=1, gpuTypeId=gpu, name=f"slide21-{run}", volumeInGb=RUNS[run]["disk"],
                      containerDiskInGb=30, minVcpuCount=8, allowedCudaVersions=CUDA_OK, minMemoryInGb=100, volumeMountPath="/workspace", ports="8000/http",
                      imageName=IMAGE,
-                     dockerArgs="bash -c 'echo $SRV_B64 | base64 -d > /server.py && JOB_DIR=/workspace/job python3 /server.py'",
+                     dockerArgs=DOCKER_ARGS,
                      env=[dict(key="SRV_B64", value=srv), dict(key="JOB_TOKEN", value=token)]
                          + ([dict(key="HF_TOKEN", value=os.environ["HF_TOKEN"])] if os.environ.get("HF_TOKEN") else []))
             try:
@@ -409,6 +450,11 @@ def bundle(run=None):
     return buf.getvalue()
 
 
+def hold_s(run, left):
+    """How long a finished pod keeps its results for the watcher: 90 min, or until its cap for hold="cap" runs."""
+    return left + 60 if RUNS[run].get("hold") == "cap" else 5400
+
+
 def start(run):
     if not os.path.isdir(os.path.join(STIM, "A1")):
         sys.exit(f"no stimuli in {STIM}: run get_stimuli.sh first")
@@ -431,7 +477,7 @@ def start(run):
     if left <= 0:
         terminate(run); sys.exit("STOP: no money left under the cap; pod terminated")
     cmd = (f"cd /workspace/job && python3 -m zipfile -e bundle.zip . && chmod +x *.sh && "
-           f"(nohup bash selfdestruct.sh {left} > /dev/null 2>&1 &) && "
+           f"touch STARTED && (nohup bash selfdestruct.sh {left} {hold_s(run, left)} > /dev/null 2>&1 &) && "
            f"{{ NEED_VLM={need_vlm} bash setup.sh > setup.log 2>&1 || "
            f"{{ echo \"$(date +%T) SETUP FAILED (see setup.log)\" >> status.txt; exit 1; }}; }} && "
            f"HF_RESULTS_REPO='{os.environ.get('HF_RESULTS_REPO', '')}' RUN_NAME='{run}' "
@@ -572,7 +618,7 @@ def watch_all(runs, every=60):
         live = [r for r in live if not watch_once(r)]
         if live: time.sleep(every)
     s = load()
-    print("all watched runs are over; batch spent", f"${batch_spent(s):.2f}" if s.get("batch") else "-", flush=True)
+    print("all watched runs are over; batch spent", f"${batch_spent(s):.2f}" if s.get(BATCH_KEY) else "-", flush=True)
 
 
 def launch_all(runs):
@@ -611,4 +657,4 @@ if __name__ == "__main__":
         s = load()
         print(json.dumps({k: {x: v[x] for x in v if x != "token"} for k, v in s["runs"].items()}, indent=1))
         b = balance(); print("balance", b)
-        if s.get("batch"): print(f"batch: spent ${batch_spent(s, b):.2f}, reserved ${batch_reserved(s):.2f}, free ${batch_left(s, b):.2f} of ${BATCH_CAP:.0f}")
+        if s.get(BATCH_KEY): print(f"batch: spent ${batch_spent(s, b):.2f}, reserved ${batch_reserved(s):.2f}, free ${batch_left(s, b):.2f} of ${BATCH_CAP:.0f}")

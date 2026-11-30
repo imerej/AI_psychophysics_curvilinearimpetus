@@ -22,7 +22,8 @@ import analyze_v2  # noqa: E402
 from scipy.stats import fisher_exact  # noqa: E402
 
 # model folder -> (clip mode, conditioning frames at the start of each clip, output fps)
-GEN = {"ltx13b": ("clip", 33, 24), "ltx13b_neutral": ("clip", 33, 24), "cosmos2b": ("still", 1, 16), "wan22": ("still", 1, 16),
+GEN = {"ltx13b": ("clip", 33, 24), "ltx13b_neutral": ("clip", 33, 24), "ltx13b_nodir": ("clip", 33, 24), "ltx2b": ("clip", 33, 24),
+       "ltx13b_matched": ("clip", 33, 24), "ltx2b_matched": ("clip", 33, 24), "cosmos2b": ("still", 1, 16), "wan22": ("still", 1, 16),
        # Nov 2026 batch (score_next.py merges each model's pods into one folder first)
        "ltx13b_still": ("still", 1, 24), "hunyuan15": ("still", 1, 24), "kandinsky5": ("still", 1, 24),
        "cogvideox": ("still", 1, 8)}

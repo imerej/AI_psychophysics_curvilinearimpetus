@@ -17,6 +17,7 @@ def args(seeds=3, steps=50, frames=61, repo=""):
     ap.add_argument("--steps", type=int, default=steps)
     ap.add_argument("--frames", type=int, default=frames, help="4k+1")
     ap.add_argument("--repo", default=repo)
+    ap.add_argument("--first", default="", help="comma list of id parts made first, in this order (e.g. straight,c90)")
     ap.add_argument("--dry", action="store_true")
     return ap.parse_args()
 
@@ -27,6 +28,10 @@ def run(stage, a, size, fps, seed_base, generate, items=None, prompt=None, neg=N
     out = C.outdir(stage); ITEMS = items if items is not None else C.items(a.items)
     skip = C.skip_list(stage)
     todo = [(iid, j) for iid in ITEMS for j in range(a.first_seed, a.seeds)]
+    first = [x for x in getattr(a, "first", "").split(",") if x]
+    if first:                       # e.g. the straight controls before anything else, if a pod may not finish
+        rank = lambda iid: next((i for i, x in enumerate(first) if f"_{x}_" in iid), len(first))
+        todo.sort(key=lambda t: (rank(t[0]), t[0], t[1]))
     w, h = size
     for n, (iid, j) in enumerate(todo):
         path = f"{out}/{iid}__{mode}__s{j}.mp4"
