@@ -39,7 +39,7 @@ TUBE_LEN = 300.0                          # scene px; every tube has this length
 # model -> folders whose clips are pooled (relative to --old or results_next/<pod>)
 POOL = {"ltx13b": ["old:ltx13b", "p5:ltx13b_more"], "wan22": ["old:wan22", "p1:wan22_more"],
         "cosmos2b": ["old:cosmos2b", "p2:cosmos2b"], "hunyuan15": ["p3:hunyuan15"], "kandinsky5": ["p3:kandinsky5"],
-        "cogvideox": ["p4:cogvideox"], "ltx13b_still": ["p4:ltx13b_still"]}
+        "cogvideox": ["p4:cogvideox"], "ltx13b_still": ["p4:ltx13b_still"], "ltx13b_neutral": ["p9:ltx13b_neutral"]}
 NAIVE = {"ltx13b_naive": ("clip", 33, 24), "wan22_naive": ("still", 1, 16)}
 
 

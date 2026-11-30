@@ -16,6 +16,7 @@ for spec in $1; do
   rc=$?
   mkdir -p runs/$st
   (cd runs && python3 -m zipfile -c ../results_$st.zip.part $st) && mv results_$st.zip.part results_$st.zip
+  [ -n "$HF_RESULTS_REPO" ] && ${PY_GEN:-/workspace/venv-gen/bin/python} push_results.py results_$st.zip >> push.log 2>&1
   echo "$(date +%T) $st end, exit $rc$([ $rc = 124 ] && echo ' (time limit)')" >> status.txt
 done
 echo "$(date +%T) ALL FINISHED" >> status.txt

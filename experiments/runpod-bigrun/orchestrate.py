@@ -20,7 +20,7 @@ Budget guard (all three apply):
      (cap / hourly price after launch) or 90 min after its stages end.
 The pod is terminated (not just stopped) after each run, so nothing bills between runs. Results are downloaded
 as each stage ends, so a terminated pod never loses finished work; a stopped stage resumes where it left off."""
-import base64, contextlib, fcntl, io, json, os, re, secrets, subprocess, sys, time, zipfile
+import base64, contextlib, fcntl, glob, io, json, os, re, secrets, shutil, subprocess, sys, time, zipfile
 import requests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -434,6 +434,7 @@ def start(run):
            f"(nohup bash selfdestruct.sh {left} > /dev/null 2>&1 &) && "
            f"{{ NEED_VLM={need_vlm} bash setup.sh > setup.log 2>&1 || "
            f"{{ echo \"$(date +%T) SETUP FAILED (see setup.log)\" >> status.txt; exit 1; }}; }} && "
+           f"HF_RESULTS_REPO='{os.environ.get('HF_RESULTS_REPO', '')}' RUN_NAME='{run}' "
            f"STAGE_ARGS='{RUNS[run].get('args', '')}' bash run_stages.sh '{stages}'")
     with locked():
         s = load(); s["runs"][run]["started"] = time.time(); save(s)      # recorded first, so a retry can't start a 2nd copy
@@ -489,6 +490,15 @@ def finish(run, why):
     fetch(run, [f"results_{x}.zip" for x in RUNS[run]["stages"]])
     save_logs(run)
     terminate(run); print(f"{run}: {why}, pod terminated", flush=True)
+
+
+def fetch_hf(run):
+    """Results a pod pushed to the private HF dataset (HF_RESULTS_REPO) -> results_next/<run>/, unzipped."""
+    from huggingface_hub import snapshot_download
+    repo = os.environ["HF_RESULTS_REPO"]; d = results_dir(run)
+    snapshot_download(repo, repo_type="dataset", allow_patterns=[f"{run}/*"], local_dir=os.path.join(d, "_hf"))
+    for z in glob.glob(os.path.join(d, "_hf", run, "results_*.zip")):
+        shutil.copy(z, d); zipfile.ZipFile(z).extractall(d); print("from HF:", os.path.basename(z))
 
 
 def watch_once(run):
@@ -594,6 +604,7 @@ if __name__ == "__main__":
             try: start(run)
             except SystemExit as e: print(f"{run}: not started ({e})")
     elif c == "watch": watch(rest[0])
+    elif c == "fetch-hf": fetch_hf(rest[0])
     elif c == "watch-all": watch_all(rest or sorted(BATCH_RUNS))
     elif c == "terminate": terminate(rest[0] if rest else None)
     elif c == "status":
