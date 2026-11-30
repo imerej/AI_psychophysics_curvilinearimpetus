@@ -252,9 +252,105 @@ def naive(a):
     open(os.path.join(a.out, "naive.md"), "w").write("\n".join(L) + "\n"); print("\n".join(L))
 
 
+# ------------------------------------------------------------------ round 2 (30 Nov): prompt and layout controls
+STIM_MATCHED = os.environ.get("STIM_MATCHED_DIR", os.path.join(HERE, "stim_matched"))
+
+
+def fisher(a1, n1, a2, n2, alt="two-sided"):
+    from scipy.stats import fisher_exact
+    if not n1 or not n2:
+        return float("nan")
+    return fisher_exact([[a1, n1 - a1], [a2, n2 - a2]], alternative=alt)[1]
+
+
+def tally(rows, key="label_strict"):
+    v = [r for r in rows if not r[key].startswith("invalid")]
+    return sum(r[key] == "impetus" for r in v), len(v), len(rows)
+
+
+def fmt(k, n, t):
+    return f"{100 * k / n:.0f}% ({k}/{n}, {t - n} invalid)" if n else f"– (0/{t} valid)"
+
+
+def bend_of(r):
+    """Bend direction in the image at the exit: odd seeds bend DOWN, even seeds UP (stimgen: turn = +1 for odd)."""
+    return "down" if int(r["item_id"].rsplit("_s", 1)[1]) % 2 else "up"
+
+
+def controls(a):
+    """LTX prompt controls (q1): original 13B vs 'a metal tube' vs no direction, and 2B on the same pod, from the
+    per-clip scores that `models` wrote (same tracker, same scene check)."""
+    pc = os.path.join(a.out, "models", "per_clip.csv")
+    rows = list(csv.DictReader(open(pc)))
+    L = ["# LTX prompt controls (round 2)", "",
+         "Keeps curving = share of valid clips (tracker + scene check) whose path bends the way the tube bent.",
+         "Curved = c90, c180, c270, spiral; straight = the straight-tube control. Fisher one-sided, curved > straight.", "",
+         "| Model / prompt | curved tubes | straight control | p |", "|---|---|---|---|"]
+    by = defaultdict(list)
+    for r in rows:
+        by[r["model"]].append(r)
+    names = {"ltx13b": "13B, original prompt ('a curved metal tube' + direction)",
+             "ltx13b_neutral": "13B, 'a metal tube' + direction", "ltx13b_nodir": "13B, 'a metal tube', no direction",
+             "ltx2b": "2B (this pod), original prompt"}
+    cur = {}
+    for mdl, nm in names.items():
+        rs = by.get(mdl, [])
+        if not rs:
+            continue
+        c = tally([r for r in rs if r["shape"] != "straight"]); st = tally([r for r in rs if r["shape"] == "straight"])
+        cur[mdl] = c
+        L.append(f"| {nm} | {fmt(*c)} | {fmt(*st)} | {fisher(c[0], c[1], st[0], st[1], 'greater'):.2g} |")
+    if "ltx13b" in cur:
+        L += ["", "Original vs each control on the curved tubes (Fisher two-sided):"]
+        for mdl in ("ltx13b_neutral", "ltx13b_nodir"):
+            if mdl in cur:
+                L.append(f"- {names[mdl]}: p = {fisher(cur['ltx13b'][0], cur['ltx13b'][1], cur[mdl][0], cur[mdl][1]):.2g}")
+    L += ["", "By layout (curved tubes): seeds 1 and 3 exit HIGH in the image and bend DOWN; seed 2 exits LOW and bends UP.", "",
+          "| Model / prompt | bend down, exit high | bend up, exit low |", "|---|---|---|"]
+    for mdl, nm in names.items():
+        rs = [r for r in by.get(mdl, []) if r["shape"] != "straight"]
+        if rs:
+            L.append(f"| {nm} | {fmt(*tally([r for r in rs if bend_of(r) == 'down']))} | {fmt(*tally([r for r in rs if bend_of(r) == 'up']))} |")
+    open(os.path.join(a.out, "controls.md"), "w").write("\n".join(L) + "\n"); print("\n".join(L))
+
+
+def matched(a):
+    """Matched-height items (q1): every exit at mid height; odd seeds bend down, even seeds up. Scored with the same
+    rules (score_bigrun.py, scene check included) against their own stimulus folder."""
+    base = os.path.join(a.out, "matched_pooled"); n = 0
+    for model, specs in MATCHED.items():
+        n += link_tree(os.path.join(base, model), [folder(s, a.old) for s in specs])
+    print(f"pooled {n} clips into {base}")
+    out = os.path.join(a.out, "matched")
+    subprocess.run([sys.executable, os.path.join(HERE, "score_bigrun.py"), "--results", base, "--stim", a.stim_matched,
+                    "--out", out] + (["--no-scene"] if a.no_scene else []), check=True)
+    rows = list(csv.DictReader(open(os.path.join(out, "per_clip.csv"))))
+    L = ["# Matched-height layout test (round 2)", "",
+         "24 new items: c270 and spiral tubes whose exit is always at mid height of the image (like the straight tubes),",
+         "each layout made twice, bending DOWN (odd seeds) or UP (even seeds), at speeds 120 and 200 px/s. If the bending",
+         "of the original items came from 'falls down the image' it would show only for down; if it came from drifting",
+         "to the middle it would not show at all (the exit is already in the middle); keeping the tube's curve predicts both.", "",
+         "| Model | bend down | bend up | p (down vs up, two-sided) |", "|---|---|---|---|"]
+    by = defaultdict(list)
+    for r in rows:
+        by[r["model"]].append(r)
+    for mdl in sorted(by):
+        d = tally([r for r in by[mdl] if bend_of(r) == "down"]); u = tally([r for r in by[mdl] if bend_of(r) == "up"])
+        L.append(f"| {mdl} | {fmt(*d)} | {fmt(*u)} | {fisher(d[0], d[1], u[0], u[1]):.2g} |")
+    L += ["", "By shape and speed (keeps curving, valid clips):", "", "| Model | shape | speed | down | up |", "|---|---|---|---|---|"]
+    for mdl in sorted(by):
+        for shp in ("c270", "spiral"):
+            for spd in ("120", "200"):
+                rs = [r for r in by[mdl] if r["shape"] == shp and str(r["speed"]) == spd]
+                L.append(f"| {mdl} | {shp} | {spd} | {fmt(*tally([r for r in rs if bend_of(r) == 'down']))} | "
+                         f"{fmt(*tally([r for r in rs if bend_of(r) == 'up']))} |")
+    open(os.path.join(a.out, "matched.md"), "w").write("\n".join(L) + "\n"); print("\n".join(L))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["models", "sweep", "naive", "all"])
+    ap.add_argument("what", choices=["models", "sweep", "naive", "controls", "matched", "all"])
+    ap.add_argument("--stim-matched", default=STIM_MATCHED)
     ap.add_argument("--old", default=OLD, help="24 Nov results (folders ltx13b/, wan22/, cosmos2b/ ...)")
     ap.add_argument("--stim", default=STIM); ap.add_argument("--stim-next", default=STIM_NEXT)
     ap.add_argument("--out", default=os.path.join(NEXT, "scored"))

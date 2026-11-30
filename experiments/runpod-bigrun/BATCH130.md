@@ -116,3 +116,28 @@ and steps), with hooks on the DiT, and look at the video tokens around the ball.
 - Hours: LTX ~60 s/clip with hooks (measured 54 s without), Wan ~7.6 min/clip; the probes run on the CPU in minutes.
 - Rehearsed with `--dry` (planted signals are recovered: exit curvature r² 0.75, velocity r² 0.5-0.6, shuffled < 0).
 - Launch, after the go-ahead: `python orchestrate.py launch p7` (and `p8`), approve the address, `start`, `watch`.
+
+## Round 2 (30 Nov, $40 approved): q1 LTX controls, q2 HunyuanVideo completion, q3 Kandinsky
+Round 1 (p1-p9) spent $59.73 (balance $128.36 -> $68.63, including ~$5 of the other thread's run4). The p9
+neutral-prompt clips and p3's Kandinsky clips were lost: both pods finished and removed themselves 90 min later while
+this session was down. Round 2 has its own guard (state key `batch_r2`, $40, stop at $39); round 1 does not count.
+
+| Pod | Stages (in order) | Est. | Cap |
+|---|---|---|---|
+| q1 | 13B 'a metal tube' (prompt confound) → 2B on the 30 items (same pod) → 13B and 2B on 24 matched-height items → 13B with no 'curved' and no direction | ~5.6 h | $10 |
+| q2 | HunyuanVideo 1.5: the 58 clips p3 did not reach (10 min/clip), straight controls first (`--first straight,c90,spiral`) | ~10.3 h | $15.50 |
+| q3 | Kandinsky 5 Lite, 90 clips; speed unknown, the cap bounds it | ~4.4 h | $9 |
+
+- **Matched-height items** (`../runpod-next/stimuli/make_matched.py`): in the 30 items, seeds 1 and 3 exit high in
+  the image and bend down, seed 2 exits low and bends up, so both bend towards the middle of the image. The 24 new
+  items put every exit at mid height (like the straight tubes) and make each c270 / spiral layout twice, bending down
+  (odd seeds 11-15) or up (even seeds 12-16), at 120 and 200 px/s. "Falls down the image" predicts bending only for
+  down, "drifts to the middle" predicts none, keeping the tube's curve predicts both. Only c270 and spiral fit in the
+  frame both ways at that height. Rendered here (context only, 16 samples) and sent to q1 while it runs
+  (`stim_matched.zip`; its matched stages wait for it).
+- **Results are held until each pod's cap** (`hold="cap"`, selfdestruct.sh's 2nd argument) instead of 90 min, and a
+  timer on the pod removes it 30 min after boot if no run was started (`DOCKER_ARGS`), so neither a dead watcher nor an
+  unapproved address can lose results or leave a pod idling for long. The caps add up to $34.50 < $39.
+- Rehearsed with `demo_mock_r2.py` (guard, three pods in --dry mode, the late stim_matched.zip upload, q2's skip list).
+- Scoring: `score_next.py models` (pools p3+q2 Hunyuan, q3 Kandinsky, the q1 controls), then `controls` (prompt
+  table, by layout) and `matched` (down vs up at matched height).
