@@ -15,3 +15,4 @@ hf/
 stimuli_2d/
 docs/ccn-abstract/src/_build/
 experiments/human/data/*.csv
+experiments/runpod-bigrun/watch_*.log

@@ -30,9 +30,10 @@ a = ap.parse_args()
 items = analyze_v2.load_items(a.inputs)
 print("kind,item_id,sample,changed,two_ball_frames")
 for iid, m in sorted(items.items()):
-    full = np.stack(imageio.mimread(os.path.join(m["dir"], m["files"]["full"]), memtest=False))[..., :3]
-    c = m["context_end_frame"]
-    print("real,%s,real,%.2f,%d" % ((iid,) + stats(full[c:c + 49], 0, m["ball_radius"])), flush=True)
+    if "full" in m["files"]:          # items rendered --context-only (Nov 2026 batch) have no full clip to compare
+        full = np.stack(imageio.mimread(os.path.join(m["dir"], m["files"]["full"]), memtest=False))[..., :3]
+        c = m["context_end_frame"]
+        print("real,%s,real,%.2f,%d" % ((iid,) + stats(full[c:c + 49], 0, m["ball_radius"])), flush=True)
     for p in sorted(glob.glob(os.path.join(a.gen, iid + f"__{a.mode}__*.mp4"))):
         fr = np.stack(imageio.mimread(p, memtest=False))[..., :3]
         s = os.path.basename(p)[:-4].split("__")[2]
