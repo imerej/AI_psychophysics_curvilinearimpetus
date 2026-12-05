@@ -416,6 +416,9 @@ def main():
     ap.add_argument("--context-only", action="store_true",
                     help="render only the frames the models are shown (up to the last context frame); the ball path of "
                          "every version is still written to meta3d.json, which is all the scorer needs")
+    ap.add_argument("--context-last", type=int, default=0,
+                    help="with --context-only: render only the last N context frames (LTX uses the last 33) and fill "
+                         "the earlier ones with a copy of the first rendered frame, which no model is shown")
     ap.add_argument("--preview", action="store_true",
                     help="render only the critical frame of each item, to check the look quickly")
     args = ap.parse_args(argv)
@@ -457,7 +460,11 @@ def main():
             fdir = os.path.join(d, "frames_" + name)
             if args.context_only:
                 if name == "full":
-                    render_range(fdir, 1, m["context_end_frame"] + 1)
+                    end = m["context_end_frame"] + 1
+                    first = max(1, end - args.context_last + 1) if args.context_last else 1
+                    render_range(fdir, first, end)
+                    for fr in range(1, first):
+                        shutil.copy(os.path.join(fdir, f"{first:04d}.png"), os.path.join(fdir, f"{fr:04d}.png"))
             elif args.preview:
                 render_range(fdir, k + 1, k + 1)
             elif name == "full":

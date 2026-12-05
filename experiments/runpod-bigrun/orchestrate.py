@@ -110,7 +110,8 @@ BATCH_GPUS = ["NVIDIA A100 80GB PCIe", "NVIDIA A100-SXM4-80GB",         # commun
               "NVIDIA RTX PRO 6000 Blackwell Server Edition",           # 6 pods at once may not find 6 free A100s
               "NVIDIA H100 PCIe"]
 STIM_NEXT = os.environ.get("STIM_NEXT_DIR", os.path.join(HERE, "stim_next"))   # new items: ../runpod-next/stimuli
-STIM_2D = os.environ.get("STIM_2D_DIR", os.path.join(HERE, "stim2d"))          # ../../stimgen/stimgen.py --families A1,A2,A3,B1
+STIM_2D = os.environ.get("STIM_2D_DIR", os.path.join(HERE, "stim2d"))
+STIM_SEG = os.environ.get("STIM_SEG_DIR", os.path.join(HERE, "stim_segment"))   # ../runpod-next/stimuli/make_segment.py          # ../../stimgen/stimgen.py --families A1,A2,A3,B1
 RESULTS_NEXT = os.path.join(HERE, "results_next")                               # results_next/<run>/<stage>/...
 COSMOS_DONE = os.environ.get("COSMOS_DONE_DIR", "/mnt/project-files/bigrun-results/cosmos2b")  # run4's clips, skipped
 # stage_args: extra arguments per stage; "@old" / "@next:A1" / "@next:B1,A3" expand to the item ids in STIM / STIM_NEXT.
@@ -168,6 +169,25 @@ RUNS.update({
 BATCH_RUNS = {"q1", "q2", "q3"}
 BATCH_CAP = 40.0                       # approved 30 Nov: "budget is 40$"; stop at $39
 BATCH_KEY = "batch_r2"
+
+# ---------------- round 3 (5 Dec 2026): straight end section, ONE pod; needs its own approval before launch --------
+# q1-q3 are terminated; their books are in the round-2 state. r1's guard has its own start balance (state "batch_r3").
+STAGES.update({
+    "ltx13b_segment": ("LTX-Video 13B, prompt 'a metal tube', on the 40 straight-end-section items (c270 + L px straight)",
+                       "40 items x 3 seeds = 120 videos", 1.9, 2.6),     # 54 s/clip on an A100 (24 Nov, 30 Nov)
+    "ltx2b_segment":  ("LTX-Video 2B, prompt 'a metal tube', on the same 40 items", "40 items x 3 seeds = 120 videos", 0.7, 1.2),
+    "ltx2b_neutral":  ("LTX-Video 2B, prompt 'a metal tube', on the 30 v2 items (pairs with ltx13b_neutral)",
+                       "30 items x 3 seeds = 90 videos", 0.5, 1.0),
+})
+RUNS.update({
+    # the bundle holds the 40 segment items AND the 30 v2 items (both under stim3d/A1); stage_args pick each stage's
+    "r1": dict(stages=["ltx13b_segment", "ltx2b_segment", "ltx2b_neutral"], setup_h=0.4, cap=7.0, disk=150,
+               stim=["seg", "old"], hold="cap",
+               stage_args={"ltx13b_segment": "--items c270L", "ltx2b_segment": "--items c270L", "ltx2b_neutral": "--items @old"}),
+})
+BATCH_RUNS = {"r1"}
+BATCH_CAP = 8.0                        # approved 5 Dec ("13B and 2B, cap $7"); stop at $7
+BATCH_KEY = "batch_r3"
 
 
 def key():
@@ -411,9 +431,9 @@ def stim_ids(root, fams=None):
 
 
 def stim_spec(spec):
-    """'old' -> (STIM, None); 'next:A1' -> (STIM_NEXT, ['A1']); 'old:A1' -> (STIM, ['A1']); '2d:A2' -> (STIM_2D, ['A2'])."""
+    """'seg' -> (STIM_SEG, None); 'old' -> (STIM, None); 'next:A1' -> (STIM_NEXT, ['A1']); 'old:A1' -> (STIM, ['A1']); '2d:A2' -> (STIM_2D, ['A2'])."""
     where, _, fams = spec.partition(":")
-    return {"old": STIM, "next": STIM_NEXT, "2d": STIM_2D}[where], (fams.split(",") if fams else None)
+    return {"old": STIM, "next": STIM_NEXT, "2d": STIM_2D, "seg": STIM_SEG}[where], (fams.split(",") if fams else None)
 
 
 def expand_ids(spec):
@@ -456,8 +476,9 @@ def hold_s(run, left):
 
 
 def start(run):
-    if not os.path.isdir(os.path.join(STIM, "A1")):
-        sys.exit(f"no stimuli in {STIM}: run get_stimuli.sh first")
+    for spec in RUNS[run].get("stim", ["old"]):
+        if not stim_ids(*stim_spec(spec)):
+            sys.exit(f"no stimuli for '{spec}' in {stim_spec(spec)[0]}: run get_stimuli.sh / runpod-next/stimuli first")
     for _ in range(60):                                  # wait for the pod's server
         try:
             if call(run, "GET", "/", timeout=20).status_code == 200: break
