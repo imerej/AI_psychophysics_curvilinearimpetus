@@ -229,6 +229,8 @@ def start(run):
         time.sleep(15)
     else:
         sys.exit("pod server did not come up in 15 min; run `terminate` if it stays down")
+    if load()["runs"][run].get("started"):
+        sys.exit(f"{run} was already started on this pod; not starting it twice")
     data = bundle()
     print("upload", call(run, "POST", "/upload?name=bundle.zip", data=data, timeout=600).text, len(data) // 1024, "KB")
     stages = " ".join(f"{s}:{STAGES[s][3]}" for s in RUNS[run]["stages"])
@@ -242,6 +244,7 @@ def start(run):
            f"{{ NEED_VLM={need_vlm} bash setup.sh > setup.log 2>&1 || "
            f"{{ echo \"$(date +%T) SETUP FAILED (see setup.log)\" >> status.txt; exit 1; }}; }} && "
            f"STAGE_ARGS='{RUNS[run].get('args', '')}' bash run_stages.sh '{stages}'")
+    s = load(); s["runs"][run]["started"] = time.time(); save(s)      # recorded first, so a retry can't start a 2nd copy
     print("start", call(run, "POST", "/run?name=main", data=cmd.encode()).text)
 
 
@@ -275,6 +278,18 @@ def fetch(run, names):
             print("fetch failed", n, str(e)[:200], flush=True)
 
 
+def save_logs(run):
+    """Keep the pod's logs locally before the pod (and its disk) is terminated."""
+    os.makedirs(os.path.join(HERE, "results", "logs"), exist_ok=True)
+    for name in ["status.txt", "setup.log"] + [f"runs_{x}.log" for x in RUNS[run]["stages"]]:
+        try:
+            r = call(run, "GET", f"/file?name={name}", timeout=60)
+            if r.status_code == 200:
+                open(os.path.join(HERE, "results", "logs", f"{run}_{name}"), "wb").write(r.content)
+        except requests.RequestException:
+            pass
+
+
 def watch(run, every=60):
     while True:
         s = load(); r = s["runs"][run]
@@ -305,11 +320,13 @@ def watch(run, every=60):
         last = status.strip().splitlines()[-1] if status.strip() else "(setting up)"
         print(f"{time.strftime('%H:%M')} up {up_h:.2f} h, spent ~${r['spent']:.2f} / cap ${cap}: {last}", flush=True)
         if "SETUP FAILED" in status:
+            save_logs(run)
             try: print(call(run, "GET", "/file?name=setup.log", timeout=60).text[-3000:], flush=True)
             except requests.RequestException: pass
             terminate(run); print("setup failed, pod terminated", flush=True); return
         if "ALL FINISHED" in status:
             fetch(run, [f"results_{x}.zip" for x in RUNS[run]["stages"]])
+            save_logs(run)
             terminate(run); print("run finished, pod terminated", flush=True); return
         if "SELF-TERMINATE" in status:
             print("the pod terminated itself (backstop)", flush=True); return
