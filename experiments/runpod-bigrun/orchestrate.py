@@ -181,7 +181,7 @@ STAGES.update({
 })
 RUNS.update({
     # the bundle holds the 40 segment items AND the 30 v2 items (both under stim3d/A1); stage_args pick each stage's
-    "r1": dict(stages=["ltx13b_segment", "ltx2b_segment", "ltx2b_neutral"], setup_h=0.4, cap=7.0, disk=150,
+    "r1": dict(stages=["ltx13b_segment", "ltx2b_segment", "ltx2b_neutral"], setup_h=0.4, cap=6.2, disk=150,   # cap: $7 approved - $0.71 lost on r1#1
                stim=["seg", "old"], hold="cap",
                stage_args={"ltx13b_segment": "--items c270L", "ltx2b_segment": "--items c270L", "ltx2b_neutral": "--items @old"}),
 })
