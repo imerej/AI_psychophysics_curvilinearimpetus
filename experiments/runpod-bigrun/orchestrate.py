@@ -111,7 +111,9 @@ BATCH_GPUS = ["NVIDIA A100 80GB PCIe", "NVIDIA A100-SXM4-80GB",         # commun
               "NVIDIA H100 PCIe"]
 STIM_NEXT = os.environ.get("STIM_NEXT_DIR", os.path.join(HERE, "stim_next"))   # new items: ../runpod-next/stimuli
 STIM_2D = os.environ.get("STIM_2D_DIR", os.path.join(HERE, "stim2d"))
-STIM_SEG = os.environ.get("STIM_SEG_DIR", os.path.join(HERE, "stim_segment"))   # ../runpod-next/stimuli/make_segment.py          # ../../stimgen/stimgen.py --families A1,A2,A3,B1
+STIM_SEG = os.environ.get("STIM_SEG_DIR", os.path.join(HERE, "stim_segment"))   # ../runpod-next/stimuli/make_segment.py
+STIM_MIR = os.environ.get("STIM_MIR_DIR", os.path.join(HERE, "stim_mirror"))     # ../runpod-next/stimuli/make_mirror.py
+STIM_MATCHED_ = os.environ.get("STIM_MATCHED_DIR", os.path.join(HERE, "stim_matched"))          # ../../stimgen/stimgen.py --families A1,A2,A3,B1
 RESULTS_NEXT = os.path.join(HERE, "results_next")                               # results_next/<run>/<stage>/...
 COSMOS_DONE = os.environ.get("COSMOS_DONE_DIR", "/mnt/project-files/bigrun-results/cosmos2b")  # run4's clips, skipped
 # stage_args: extra arguments per stage; "@old" / "@next:A1" / "@next:B1,A3" expand to the item ids in STIM / STIM_NEXT.
@@ -188,6 +190,67 @@ RUNS.update({
 BATCH_RUNS = {"r1"}
 BATCH_CAP = 8.0                        # approved 5 Dec ("13B and 2B, cap $7"); stop at $7
 BATCH_KEY = "batch_r3"
+
+# ---------------- round 4 (5 Dec 2026): mirrored layouts + matched-height 13B with the neutral prompt, ONE pod -------
+STAGES.update({
+    "ltx13b_matched_neutral": ("LTX-Video 13B, 'a metal tube', on the 24 matched-height items", "24 items x 3 seeds = 72 videos", 1.1, 1.6),
+    "ltx13b_mirror": ("LTX-Video 13B, original prompt, on the 30 v2 items mirrored top-to-bottom", "30 items x 3 seeds = 90 videos", 1.35, 2.0),
+    "ltx2b_mirror":  ("LTX-Video 2B, original prompt, on the 30 mirrored items", "30 items x 3 seeds = 90 videos", 0.4, 0.8),
+})
+RUNS.update({
+    "r2": dict(stages=["ltx13b_matched_neutral", "ltx2b_mirror", "ltx13b_mirror"], setup_h=0.4, cap=6.0, disk=150,
+               stim=["matched", "mirror"], hold="cap",
+               stage_args={"ltx13b_matched_neutral": "--items _s11,_s12,_s13,_s14,_s15,_s16",
+                           "ltx2b_mirror": "--items _s21,_s22,_s23", "ltx13b_mirror": "--items _s21,_s22,_s23"}),
+})
+BATCH_RUNS = {"r2"}
+BATCH_CAP = 7.0                        # approved 5 Dec (matched rerun + mirror, "cap $6 total"); stop at $6
+BATCH_KEY = "batch_r4"
+
+# ---------------- round 5 (5 Dec 2026, approved: '+3 seeds everywhere, ~$12.50', caps $15): consolidation, NEW seeds on existing scenes only -------
+# Seeds j = 6-8 on every scene (no earlier run used j >= 6), plus j = 9-14 on the 12 straight controls (original + mirror).
+# Each set keeps the prompt it was run with, so the clips pool with the earlier ones. Two pods in parallel.
+_n = lambda clips, s_per_clip: round(clips * s_per_clip / 3600, 2)
+STAGES.update({
+    "c13_orig":     ("13B, original prompt, 30 v2 items, seeds 6-8", "90 videos", _n(90, 53), 2.0),
+    "c13_mirror":   ("13B, original prompt, 30 mirrored items, seeds 6-8", "90 videos", _n(90, 53), 2.0),
+    "c13_straight": ("13B, original prompt, 12 straight controls (v2 + mirror), seeds 9-14", "72 videos", _n(72, 53), 1.6),
+    "c13_matched":  ("13B, original prompt, 24 matched-height items, seeds 6-8", "72 videos", _n(72, 53), 1.6),
+    "c13_segment":  ("13B, 'a metal tube', 40 straight-end-section items, seeds 6-8", "120 videos", _n(120, 53), 2.5),
+    "c2_orig":      ("2B, original prompt, 30 v2 items, seeds 6-8", "90 videos", _n(90, 17), 0.8),
+    "c2_mirror":    ("2B, original prompt, 30 mirrored items, seeds 6-8", "90 videos", _n(90, 17), 0.8),
+    "c2_straight":  ("2B, original prompt, 12 straight controls, seeds 9-14", "72 videos", _n(72, 17), 0.7),
+    "c2_matched":   ("2B, original prompt, 24 matched-height items, seeds 6-8", "72 videos", _n(72, 17), 0.7),
+    "c2_segment":   ("2B, 'a metal tube', 40 straight-end-section items, seeds 6-8", "120 videos", _n(120, 17), 1.0),
+})
+S68, S914 = "--seed-start 6 --seeds 3", "--seed-start 9 --seeds 6"
+RUNS.update({
+    "c1": dict(stages=["c13_straight", "c2_straight", "c13_orig", "c13_mirror", "c2_mirror"], setup_h=0.4,
+               cap=7.5, disk=220, stim=["old", "mirror"], hold="cap",
+               stage_args={"c13_straight": f"--items straight {S914}", "c2_straight": f"--items straight {S914}",
+                           "c13_orig": f"--items @old {S68}",
+                           "c13_mirror": f"--items _s21,_s22,_s23 {S68}", "c2_mirror": f"--items _s21,_s22,_s23 {S68}"}),
+    "c2": dict(stages=["c13_matched", "c2_matched", "c2_orig", "c13_segment", "c2_segment"], setup_h=0.4,
+               cap=7.5, disk=220, stim=["matched", "seg", "old"], hold="cap",
+               stage_args={"c13_matched": f"--items _s11,_s12,_s13,_s14,_s15,_s16 {S68}", "c2_matched": f"--items _s11,_s12,_s13,_s14,_s15,_s16 {S68}",
+                           "c2_orig": f"--items @old {S68}",
+                           "c13_segment": f"--items c270L {S68}", "c2_segment": f"--items c270L {S68}"}),
+})
+BATCH_RUNS = {"c1", "c2"}
+BATCH_CAP = 16.0                       # stop at $15 (the two caps)
+BATCH_KEY = "batch_r5"
+LATE_RUNS = {"r1", "r2", "c1", "c2", "l1"}   # results always under results_next/<run>, whichever round is the batch now
+
+# ---------------- round 6 (5 Dec 2026, approved "do it too, leave 3$ on the balance"): new layouts, ONE pod ----------
+# Cap: balance at 16:20 ($29.74) - caps of r2, c1, c2 ($21) - $3 floor = $5.74. run_layouts.sh re-checks it at launch.
+STIM_LAY = os.environ.get("STIM_LAY_DIR", os.path.join(HERE, "stim_layouts"))
+STAGES.update({
+    "l2":  ("LTX-Video 2B, original prompt, 60 new layouts (exit left / +15 / -15 deg, both bends)", "180 videos", 0.85, 1.3),
+    "l13": ("LTX-Video 13B, original prompt, 60 new layouts", "180 videos", 2.65, 3.3),
+})
+RUNS.update({"l1": dict(stages=["l2", "l13"], setup_h=0.4, cap=5.7, disk=220, stim=["lay"], hold="cap")})
+if os.environ.get("ROUND") == "6":
+    BATCH_RUNS = {"l1"}; BATCH_CAP = 6.7; BATCH_KEY = "batch_r6"
 
 
 def key():
@@ -417,7 +480,7 @@ def call(run, method, path, **kw):
 
 
 def results_dir(run):
-    return os.path.join(RESULTS_NEXT, run) if run in BATCH_RUNS else RESULTS
+    return os.path.join(RESULTS_NEXT, run) if run in BATCH_RUNS or run in globals().get("LATE_RUNS", ()) else RESULTS
 
 
 def stim_ids(root, fams=None):
@@ -433,7 +496,7 @@ def stim_ids(root, fams=None):
 def stim_spec(spec):
     """'seg' -> (STIM_SEG, None); 'old' -> (STIM, None); 'next:A1' -> (STIM_NEXT, ['A1']); 'old:A1' -> (STIM, ['A1']); '2d:A2' -> (STIM_2D, ['A2'])."""
     where, _, fams = spec.partition(":")
-    return {"old": STIM, "next": STIM_NEXT, "2d": STIM_2D, "seg": STIM_SEG}[where], (fams.split(",") if fams else None)
+    return {"old": STIM, "next": STIM_NEXT, "2d": STIM_2D, "seg": STIM_SEG, "mirror": STIM_MIR, "matched": STIM_MATCHED_, "lay": globals().get("STIM_LAY")}[where], (fams.split(",") if fams else None)
 
 
 def expand_ids(spec):

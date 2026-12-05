@@ -11,3 +11,5 @@ safety_*.log
 slide21-render3d-v2-all.log
 stim_segment/
 launch_try.log
+stim_mirror/
+stim_layouts/

@@ -95,7 +95,9 @@ def items(select="all"):
     it = analyze_v2.load_items(STIM)
     it = {k: m for k, m in it.items() if m.get("is3d")}
     if select != "all":
-        it = {k: m for k, m in it.items() if any(s in k for s in select.split(","))}
+        # a full item id (A1_tube_<shape>_v<speed>_s<seed>) matches only itself, so "..._s2" does not pick "..._s21";
+        # anything shorter ("c270L", "_s21", "straight") matches as a substring
+        it = {k: m for k, m in it.items() if any((s == k) if s.count("_") >= 4 else (s in k) for s in select.split(","))}
     return dict(sorted(it.items()))
 
 

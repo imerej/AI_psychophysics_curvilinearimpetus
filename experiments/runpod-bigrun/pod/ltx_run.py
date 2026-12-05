@@ -26,6 +26,7 @@ def prompt(C, m, kind):
 def main(stage, model, kind, stim=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=3)
+    ap.add_argument("--seed-start", type=int, default=0, help="first seed index j (file names keep the absolute j)")
     ap.add_argument("--items", default="all")
     ap.add_argument("--steps", type=int, default=40)
     ap.add_argument("--wait-min", type=float, default=240)
@@ -54,7 +55,7 @@ def main(stage, model, kind, stim=None):
         from diffusers.pipelines.ltx.pipeline_ltx_condition import LTXVideoCondition
         pipe = LTXConditionPipeline.from_pretrained(REPOS[model], torch_dtype=getattr(torch, DTYPES[model])).to("cuda")
         pipe.vae.enable_tiling()
-    todo = [(iid, j) for iid in ITEMS for j in range(a.seeds)]
+    todo = [(iid, j) for iid in ITEMS for j in range(a.seed_start, a.seed_start + a.seeds)]
     for n, (iid, j) in enumerate(todo):
         path = f"{out}/{iid}__clip__s{j}.mp4"
         if os.path.exists(path):
