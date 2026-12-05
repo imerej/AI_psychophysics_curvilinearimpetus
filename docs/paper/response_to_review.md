@@ -74,3 +74,13 @@ Two analyses were added. Both are exploratory because they were chosen after see
 
 - **Layout handedness** (§5.1, Table 3). Layouts 1 and 3 bend down the image, and layout 2 is their mirror. The LTX 2B effect is confined to the layouts that bend down: 16/16 vs 1/8 curved event items, two-sided p = 2 × 10⁻⁵. LTX 13B follows the bend in both. The abstract, limits and conclusions are qualified to match.
 - **Stopped outputs** (§5.3, Table 5 caption). The "stopped" label includes loops and sideways veers. These outputs were rescored by the side the ball moves to, counting only moves of at least 30 px. The 13B item test becomes 21/24 vs 2/6 (p = .016). The 2B test is unchanged.
+
+## Third round: follow-up generations (§5.4)
+
+Three sets of new LTX generations, all with the same protocol as the main runs (33 input frames, 3 seeds, tracker and scene check). They are reported as added after the main analysis.
+
+- **Prompt without "curved".** With the same seeds, "a metal tube" left the rates unchanged. LTX 13B: 54/63 curved vs 1/9 straight (original 54/63 vs 2/9). LTX 2B: 38/63 vs 0/11 (original 41/64 vs 0/11). Paired outputs differ by a median of about 1 px, against 55 px between seeds.
+- **Exit height.** 24 items with every exit at mid height, bending down or up. LTX 13B follows the bend both ways (27/31, 30/31). LTX 2B follows it mostly when it bends down (27/29 vs 12/33, p = 4 × 10⁻⁶). So the 2B asymmetry follows the bend direction, not the exit position.
+- **Straight end section** (Table 4, Figure 4). The 270° arc, then 0–6 ball widths of straight tube before the mouth. Curving falls with the length of the straight run in both models: 13B from 21/21 to 5/14, 2B from 13/21 to 3/17. The item-level trend gives p = .0001 and .0007. With no arc motion left in the 33 input frames, 1/8 (13B) and 0/9 (2B) outputs curve. The models extend the ball's recent curvature, not the tube's shape.
+
+The data and videos are in `experiments/runpod-bigrun/results-30nov` and `results-5dec`. Figure 4 is drawn by `reanalysis/segment_figure.py`.
