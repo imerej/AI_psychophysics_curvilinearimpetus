@@ -252,6 +252,14 @@ RUNS.update({"l1": dict(stages=["l2", "l13"], setup_h=0.4, cap=5.7, disk=220, st
 if os.environ.get("ROUND") == "6":
     BATCH_RUNS = {"l1"}; BATCH_CAP = 6.7; BATCH_KEY = "batch_r6"
 
+# ---------------- round 7 (6 Dec 2026, approved "run the missing data for rotated for 13B", "no need to keep 3$"):
+# l1's 13B clips were lost (cap hit before the stage was zipped). Rerun l13 alone, same seeds 0-2. The stage limit
+# (2.9 h) + setup ends well inside the cap even at the $1.80/h price ceiling, so the zip always lands before the cap.
+RUNS.update({"l3": dict(stages=["l13"], setup_h=0.4, cap=6.0, disk=150, stim=["lay"], hold="cap", limits={"l13": 2.9})})
+LATE_RUNS.add("l3")
+if os.environ.get("ROUND") == "7":
+    BATCH_RUNS = {"l3"}; BATCH_CAP = 7.3; BATCH_KEY = "batch_r7"
+
 
 def key():
     """RUNPOD_API_KEY from the environment (set in the cloud environment's settings), else ~/.runpod/config.toml."""
