@@ -1,25 +1,22 @@
 # More LTX 13B straight-tube clips (6 Dec 2026)
 
 Same model, prompt and settings as the 24 Nov run (LTX-Video 0.9.7-dev, clip mode, last 33 frames of the v2 768x512 24 fps
-context, 81 frames, 40 steps, guidance 3, same seed formula), only new seeds 3-11 on the 6 straight items (seed-major order).
+context, 81 frames, 40 steps, guidance 3, same seed formula), on the 6 straight items, seeds j = 3-11 (seed-major order).
 Stopped on request after 53 clips; A100 SXM at $1.39/h, $1.38 spent, $1.13 left on Runpod, pod terminated.
 Each clip was copied off the pod as soon as it was written. Scored with score_bigrun.py, scene check included.
 
-| | clips | valid (strict) | keeps curving | straight | bends outward |
-|---|---|---|---|---|---|
-| 24 Nov (seeds 0-2) | 18 | 10* | 2 (20%) | 5 | 3 |
-| 6 Dec (seeds 3-11) | 53 | 37 | 6 (16%) | 26 | 5 |
-| **all** | 71 | **47** | **8 (17%)** | 31 | 8 |
+## Correction: only seeds 3-5 are new
+The 5 Dec runs (round 5, `round5/per_clip_orig.csv`) had already made seeds j = 6-14 on the straight items with the same
+seed formula. The 35 clips here with j = 6-11 are repeats: all 35 have identical labels and bend angles. So only
+**18 clips (j = 3-5) are new data**. The 8/47 figure first reported here double-counted nothing from the paper's tables,
+but it ignored those 5 Dec clips; use the pooled numbers below.
 
-\* 9 in the 24 Nov summary, plus v120_s3 s1, which the scene check dropped for 7 two-ball frames but which was checked
-by eye and is fine (counted as straight, as asked).
+## Pooled straight control, LTX 13B original prompt (j = 0-14, 15 samples per item, 90 clips)
+- New j = 3-5: 13 valid of 18; 1 keeps curving, 10 straight, 2 bend outward.
+- All 90: **62 valid, 10 keep curving (16%)**, 37 straight, 15 bend outward. (v120_s3 s1, dropped by the two-ball
+  flag, is counted as valid and straight after a check by eye; without it 10/61, as in the paper v15.)
+- Per-item majority: curved 20/24 (24 Nov) vs straight 1/6 (v120_s2 keeps curving in 6 of 11 valid clips).
+  The paper thread's pooled curved count is 21/24, giving p = .002.
 
-Curved tubes (24 Nov, 54/63 = 86%) vs straight (8/47 = 17%): Fisher one-sided p = 1.9e-13 pooled over clips;
-per-item majority (safer, seeds not independent): 20/24 curved items vs 0/6 straight (v120_s2 is a 4-4 tie, counted
-as not curving; counted as curving p = 0.0046), p = 0.00035.
-
-Drops among the new clips: 7 stopped, 3 degraded, 1 lost, 5 scene check. All 5 scene-check drops were for scene change
-(0.64-1.17 ball areas), none for two balls; 4 of the 5 were straight, 1 curving.
-
-Files: 53 mp4s here; scored/per_clip_new.csv (new clips only, raw scorer output), scored/per_clip_straight_all.csv
-(all 71 straight clips, with the override column).
+Files: 53 mp4s here (j = 6-11 are duplicates of the 5 Dec clips); scored/per_clip_new.csv (raw scorer output for the
+53); scored/per_clip_straight_all.csv (24 Nov + these 53, with an override column; does not include the 5 Dec clips).
