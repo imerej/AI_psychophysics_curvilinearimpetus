@@ -3,3 +3,4 @@ results/
 state.json
 bundle.zip
 inputs_preview/
+*.log

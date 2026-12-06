@@ -173,7 +173,7 @@ for ax, m in zip(axs, NAMES):
         if len(ok): ax.plot([i - 0.28, i + 0.28], [ok.median()] * 2, color=INK, lw=1.2)
     ax.axhspan(-5, 5, color=GRID, lw=0); ax.axhline(0, color="#c3c2b7", lw=0.6)
     ax.set_xticks(range(5)); ax.set_xticklabels([SL[s] for s in SHAPES]); ax.set_title(NAMES[m], fontsize=8, color=INK)
-axs[0].set_ylabel("turn after exit (°)")
+axs[0].set_ylabel("chord angle after exit (°)")
 fig.tight_layout(pad=0.3); fig.savefig(f"{FIG}/figS1_bends.pdf"); plt.close(fig)
 
 # ---------- Figure S2: threshold sensitivity ----------
@@ -182,7 +182,7 @@ for j, m in enumerate(NAMES):
     ys = [R["R3"][m][t][0] * 100 for t in THR]; ys2 = [R["R3"][m][t][1] * 100 if R["R3"][m][t][1] is not None else np.nan for t in THR]
     ax.plot(THR, ys, "o-", color=C[[0, 6, 1][j]], ms=3, lw=1, label=f"{NAMES[m]}, curved")
     ax.plot(THR, ys2, "o--", color=C[[0, 6, 1][j]], ms=3, lw=1, mfc="white", label=f"{NAMES[m]}, straight")
-ax.axvline(5, color=MUTED, lw=0.6, ls=":"); ax.set_xlabel("threshold (°)"); ax.set_ylabel("% keeps curving"); ax.set_ylim(-3, 103)
+ax.axvline(5, color=MUTED, lw=0.6, ls=":"); ax.set_xlabel("threshold (°)"); ax.set_ylabel("% valid clips toward the bend"); ax.set_ylim(-3, 103)
 ax.yaxis.grid(True, color=GRID, lw=0.5); ax.legend(fontsize=5.5, frameon=False, loc="center left", bbox_to_anchor=(1.0, 0.5))
 fig.tight_layout(pad=0.3); fig.savefig(f"{FIG}/figS2_threshold.pdf"); plt.close(fig)
 
