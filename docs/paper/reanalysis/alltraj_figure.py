@@ -44,6 +44,6 @@ for i, (mdl, name) in enumerate([("ltx13b", "LTX-Video 13B"), ("ltx2b", "LTX-Vid
         if i == 1: ax.set_xlabel("along exit tangent (px)", fontsize=8)
         ax.tick_params(labelsize=7)
 h = [Line2D([], [], color=c, lw=1.5) for c in col.values()] + [Line2D([], [], color="#888", ls="--"), Line2D([], [], color="#1a7f37", lw=1.5)]
-fig.legend(h, ["toward the bend", "tangent-aligned", "opposite side", "bending foil", "true (tangent) path"], loc="lower center", ncol=5, fontsize=8, frameon=False)
+fig.legend(h, ["toward the bend", "tangent-aligned", "opposite side", "curved reference path", "true (tangent) path"], loc="lower center", ncol=5, fontsize=8, frameon=False)
 fig.tight_layout(rect=(0, .06, 1, 1)); fig.savefig(OUT + ".pdf"); fig.savefig(OUT + ".png", dpi=130)
 print("ok")

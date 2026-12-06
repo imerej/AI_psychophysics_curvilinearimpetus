@@ -55,6 +55,6 @@ for i, (mdl, name) in enumerate([("ltx13b_segment", "LTX-Video 13B"), ("ltx2b_se
         ax.tick_params(labelsize=7)
 h = [Line2D([], [], color=c, lw=1.5) for c in col.values()] + [Line2D([], [], color="#bbb", ls=":"),
                                                                 Line2D([], [], color="#888", ls="--"), Line2D([], [], color="#1a7f37", lw=1.5)]
-fig.legend(h, ["toward the bend", "straight", "opposite side", "excluded", "curving foil", "true path"], loc="lower center",
+fig.legend(h, ["toward the bend", "straight", "opposite side", "excluded", "curved reference path", "true path"], loc="lower center",
            ncol=6, fontsize=8, frameon=False)
 fig.tight_layout(rect=(0, .06, 1, 1)); fig.savefig(OUT + ".pdf")

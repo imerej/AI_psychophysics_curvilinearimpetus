@@ -136,7 +136,7 @@ for ax, (nm, d, item) in zip(axs, panels):
     ax.set_xlim(0, 768); ax.set_ylim(512, 0); ax.set_xticks([]); ax.set_yticks([])
     ax.set_title(f"{nm}, {SL[shape]} tube", fontsize=8, color=INK)
 from matplotlib.lines import Line2D
-hl = [Line2D([], [], color=C[5], lw=1.6, label="true exit"), Line2D([], [], color=C[5], ls="--", lw=1.2, label="curving foil"),
+hl = [Line2D([], [], color=C[5], lw=1.6, label="true exit"), Line2D([], [], color=C[5], ls="--", lw=1.2, label="curved reference path"),
       Line2D([], [], color=C[4], lw=1.1, label="toward the bend"), Line2D([], [], color=C[0], lw=1.1, label="tangent-aligned"),
       Line2D([], [], color=C[1], lw=1.1, label="opposite side"), Line2D([], [], color="#9a998f", ls=":", lw=1.1, label="excluded")]
 fig.legend(handles=hl, loc="lower center", ncol=6, frameon=False, fontsize=7, bbox_to_anchor=(0.5, -0.02))

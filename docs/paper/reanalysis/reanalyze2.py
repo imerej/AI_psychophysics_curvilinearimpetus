@@ -189,9 +189,9 @@ for _, r in gen[gen.valid].iterrows():
                      chord=r.bend_deg, tax=taxonomy(g), **g))
 G = pd.DataFrame(rows)
 md.append("\n## R10. What the original score measures in the generated paths\n")
-md.append("Valid clips only. Paths resampled at 20 equal arc-length steps after the tube mouth; release heading = mean "
-          "heading of the first fifth, late heading = mean of the last fifth, accumulated turning = late − release "
-          "(unwrapped, so loops count in full); + = towards the bend. Geometry classes use 10° of turning and 5° of "
+md.append("Valid clips only. Paths resampled at 20 equal arc-length steps after the tube mouth; early trajectory heading = mean "
+          "heading of the first fifth, late heading = mean of the last fifth, early–late heading change = late − early "
+          "(angles unwrapped); + = towards the bend. Geometry classes use 10° of turning and 5° of "
           "release error.\n")
 md.append("| Model | Tubes | Original 'toward bend' clips | of which curving toward bend | straight, aimed toward bend | other | median release error | median turning | decaying (|late| < |early| turning) |\n|---|---|---|---|---|---|---|---|---|")
 R["R10"] = {}
@@ -237,8 +237,9 @@ for ax, m in zip(axs, NAMES):
         h = g[g.curved == cond]
         ax.scatter(h.release.clip(-60, 120), h.turning.clip(-120, 240), s=7, c=col, marker=mk, lw=0, alpha=.75,
                    label="curved tubes" if cond else "straight tube")
-    ax.set_title(NAMES[m], fontsize=8, color=INK); ax.set_xlabel("release heading (°, + toward bend)")
-axs[0].set_ylabel("accumulated turning (°)"); axs[0].legend(frameon=False, fontsize=6.5, loc="upper left")
+    ax.set_title(NAMES[m], fontsize=8, color=INK)
+axs[0].set_ylabel("early–late heading change (°)"); axs[0].legend(frameon=False, fontsize=6.5, loc="upper left")
+fig.supxlabel("early trajectory heading (°, + toward bend)", fontsize=8, y=0.04)
 fig.tight_layout(); fig.savefig(os.path.join(FIG, "figS3_geometry.pdf"), bbox_inches="tight"); plt.close(fig)
 
 

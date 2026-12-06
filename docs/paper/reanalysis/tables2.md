@@ -35,7 +35,7 @@ Each block holds the same layout and speed in all five shapes. Estimand: the mea
 
 ## R10. What the original score measures in the generated paths
 
-Valid clips only. Paths resampled at 20 equal arc-length steps after the tube mouth; release heading = mean heading of the first fifth, late heading = mean of the last fifth, accumulated turning = late − release (unwrapped, so loops count in full); + = towards the bend. Geometry classes use 10° of turning and 5° of release error.
+Valid clips only. Paths resampled at 20 equal arc-length steps after the tube mouth; early trajectory heading = mean heading of the first fifth, late heading = mean of the last fifth, early–late heading change = late − early (angles unwrapped); + = towards the bend. Geometry classes use 10° of turning and 5° of release error.
 
 | Model | Tubes | Original 'toward bend' clips | of which curving toward bend | straight, aimed toward bend | other | median release error | median turning | decaying (|late| < |early| turning) |
 |---|---|---|---|---|---|---|---|---|
