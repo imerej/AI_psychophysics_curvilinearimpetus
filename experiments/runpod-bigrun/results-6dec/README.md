@@ -13,3 +13,8 @@ scene set, old and new; the `sample` column is the seed index j (seed = 7919 j +
 
 `clips/` holds the videos made on 5–6 Dec (the earlier ones are in `../results-30nov` and `../results-5dec`).
 `summary.txt` is `summarize_round5.py`; `segment.md` is `score_segment.py` on the pooled segment clips.
+
+## Added 6 Dec (evening): more LTX 13B straight-tube samples
+`per_clip_orig.csv` now also holds LTX 13B seeds j = 3-5 on the 6 straight scenes (18 clips, `clips/c13_straight_s3-5/`),
+from a run that drew seeds 3-11 with the same settings. Seeds 6-11 of that run repeat clips already here (same seed,
+identical scores), so only 3-5 were added. LTX 13B original straight scenes now have 15 samples each (j = 0-14).
