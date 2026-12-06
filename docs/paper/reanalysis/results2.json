@@ -33,9 +33,9 @@
   "ltx13b|straight": {
    "n": 18,
    "impetus": 2,
-   "no_bias": 4,
+   "no_bias": 5,
    "centrifugal": 3,
-   "invalid_scene": 2,
+   "invalid_scene": 1,
    "invalid_stopped": 6,
    "invalid_degraded": 1,
    "invalid_lost": 0
@@ -105,10 +105,10 @@
      24
     ],
     "straight": [
-     4,
+     3,
      6
     ],
-    "p": 0.5195402298850573
+    "p": 0.23731211317418213
    },
    "dropped": [
     "A1_tube_straight_v200_s2"
@@ -246,7 +246,7 @@
    }
   },
   "ltx13b|straight": {
-   "valid": 9,
+   "valid": 10,
    "events": 2,
    "curving": 1,
    "aimed": 0,
@@ -257,7 +257,7 @@
    "tax_all": {
     "curving toward bend": 2,
     "straight, aimed toward bend": 0,
-    "straight, tangent": 2,
+    "straight, tangent": 3,
     "straight, aimed outward": 0,
     "curving outward": 5
    }
@@ -328,7 +328,7 @@
      52,
      63,
      2,
-     9
+     10
     ]
    },
    "wan22": {
@@ -568,16 +568,16 @@
    }
   },
   "ltx13b|straight": {
-   "n": 9,
+   "n": 10,
    "best": {
-    "tangent": 9,
+    "tangent": 10,
     "constant curvature": 0,
     "decaying curvature": 0
    },
    "median": {
-    "tangent": 55.3,
-    "constant curvature": 55.3,
-    "decaying curvature": 55.3
+    "tangent": 55.1,
+    "constant curvature": 55.1,
+    "decaying curvature": 55.1
    }
   },
   "wan22|curved": {

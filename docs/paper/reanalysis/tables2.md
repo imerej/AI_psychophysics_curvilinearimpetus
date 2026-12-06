@@ -9,7 +9,7 @@ Valid: toward the bend (> +5°), tangent-aligned (±5°), opposite side (< −5�
 | LTX-Video 2B | curved | 144 | 81 | 23 | 16 | 13 | 7 | 3 | 1 |
 | LTX-Video 2B | straight | 36 | 1 | 23 | 0 | 6 | 2 | 4 | 0 |
 | LTX-Video 13B | curved | 72 | 54 | 4 | 5 | 4 | 4 | 1 | 0 |
-| LTX-Video 13B | straight | 18 | 2 | 4 | 3 | 2 | 6 | 1 | 0 |
+| LTX-Video 13B | straight | 18 | 2 | 5 | 3 | 1 | 6 | 1 | 0 |
 | Wan 2.2 | curved | 24 | 2 | 8 | 5 | 9 | 0 | 0 | 0 |
 | Wan 2.2 | straight | 6 | 0 | 2 | 0 | 0 | 0 | 0 | 4 |
 
@@ -20,7 +20,7 @@ Item rule (as in the primary test): an item counts as an event item when more th
 | Model | primary: curved / straight event items, p | adverse bound: curved / straight, p | items left out of the primary test |
 |---|---|---|---|
 | LTX-Video 2B | 17/24 vs 0/6, p = 0.00289 | 12/24 vs 1/6, p = 0.156 | none |
-| LTX-Video 13B | 20/24 vs 1/5, p = 0.0128 | 18/24 vs 4/6, p = 0.52 | straight_v200_s2 |
+| LTX-Video 13B | 20/24 vs 1/5, p = 0.0128 | 18/24 vs 3/6, p = 0.237 | straight_v200_s2 |
 | Wan 2.2 | 2/15 vs 0/2, p = 0.772 | 2/24 vs 4/6, p = 1 | c180_v120_s1, c180_v200_s1, c270_v120_s1, c270_v120_s3, c270_v200_s1, spiral_v120_s1, spiral_v120_s3, spiral_v200_s1, spiral_v200_s3, straight_v120_s2, straight_v120_s3, straight_v200_s2, straight_v200_s3 |
 
 ## R9. Equal-weight contrast inside the six layout × speed blocks
@@ -42,7 +42,7 @@ Valid clips only. Paths resampled at 20 equal arc-length steps after the tube mo
 | LTX-Video 2B | curved | 81/120 | 76 | 2 | 3 | 5.1° | 39.2° | 37/76 |
 | LTX-Video 2B | straight | 1/24 | 0 | 0 | 1 | -1.4° | 2.1° | 0/0 |
 | LTX-Video 13B | curved | 54/63 | 50 | 0 | 4 | 12.4° | 136.2° | 32/50 |
-| LTX-Video 13B | straight | 2/9 | 1 | 0 | 1 | 17.0° | -32.6° | 0/1 |
+| LTX-Video 13B | straight | 2/10 | 1 | 0 | 1 | 17.0° | -32.6° | 0/1 |
 | Wan 2.2 | curved | 2/15 | 0 | 2 | 0 | 12.9° | -9.3° | 0/0 |
 | Wan 2.2 | straight | 0/2 | 0 | 0 | 0 | –° | –° | 0/0 |
 
@@ -51,14 +51,14 @@ All valid clips by geometry class (curving toward / straight aimed toward / tang
 - LTX-Video 2B, curved: 93 / 3 / 8 / 14 / 2
 - LTX-Video 2B, straight: 2 / 0 / 20 / 0 / 2
 - LTX-Video 13B, curved: 52 / 0 / 4 / 2 / 5
-- LTX-Video 13B, straight: 2 / 0 / 2 / 0 / 5
+- LTX-Video 13B, straight: 2 / 0 / 3 / 0 / 5
 - Wan 2.2, curved: 3 / 2 / 6 / 0 / 4
 - Wan 2.2, straight: 0 / 0 / 2 / 0 / 0
 
 The primary item test repeated with 'curving toward the bend' (geometry) as the event:
 
 - LTX-Video 2B: clips 93/120 curved vs 2/24 straight; items 20/24 vs 0/6, one-sided Fisher p = 0.000354
-- LTX-Video 13B: clips 52/63 curved vs 2/9 straight; items 20/24 vs 1/5, one-sided Fisher p = 0.0128
+- LTX-Video 13B: clips 52/63 curved vs 2/10 straight; items 20/24 vs 1/5, one-sided Fisher p = 0.0128
 - Wan 2.2: clips 3/15 curved vs 0/2 straight; items 3/15 vs 0/2, one-sided Fisher p = 0.669
 
 ## R11. Both scores on synthetic tracks of known geometry
@@ -90,7 +90,7 @@ Predictors from the pre-exit motion only (no parameter is fitted to generated ou
 | LTX-Video 2B | curved | 120 | 59 / 35 / 26 | 45.4 / 76.8 / 61.8 |
 | LTX-Video 2B | straight | 24 | 24 / 0 / 0 | 0.8 / 0.8 / 0.8 |
 | LTX-Video 13B | curved | 63 | 15 / 42 / 6 | 99.7 / 55.2 / 67.8 |
-| LTX-Video 13B | straight | 9 | 9 / 0 / 0 | 55.3 / 55.3 / 55.3 |
+| LTX-Video 13B | straight | 10 | 10 / 0 / 0 | 55.1 / 55.1 / 55.1 |
 | Wan 2.2 | curved | 15 | 15 / 0 / 0 | 10.0 / 70.5 / 56.8 |
 | Wan 2.2 | straight | 2 | 2 / 0 / 0 | 1.0 / 1.0 / 1.0 |
 

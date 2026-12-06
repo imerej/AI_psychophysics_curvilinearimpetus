@@ -74,13 +74,13 @@
  },
  "LTX-Video 13B": {
   "n_total": 90,
-  "n_valid": 72,
+  "n_valid": 73,
   "labels": {
    "impetus": 56,
    "invalid_stopped": 10,
-   "no_bias": 8,
+   "no_bias": 9,
    "centrifugal": 8,
-   "invalid_scene": 6,
+   "invalid_scene": 5,
    "invalid_degraded": 2
   },
   "curved": [
@@ -89,9 +89,9 @@
   ],
   "straight": [
    2,
-   9
+   10
   ],
-  "clip_fisher_p": 0.00021559290468159195,
+  "clip_fisher_p": 6.24765008852507e-05,
   "items_curved": [
    20,
    24
@@ -105,7 +105,7 @@
   "rates": {
    "straight": [
     2,
-    9
+    10
    ],
    "c90": [
     10,
@@ -131,7 +131,7 @@
    "c270": 70.0,
    "c90": 10.8,
    "spiral": 68.5,
-   "straight": -1.4
+   "straight": -1.1
   },
   "by_speed": {
    "sum": {
@@ -525,10 +525,10 @@
    27
   ],
   "LTX-Video 13B|straight": [
-   0.222,
+   0.2,
    0.0,
-   0.667,
-   9
+   0.6,
+   10
   ],
   "LTX-Video 13B|c90": [
    0.667,
@@ -569,7 +569,7 @@
    72
   ],
   "LTX-Video 13B|straight": [
-   9,
+   8,
    18
   ],
   "Wan 2.2 A14B|curved": [
