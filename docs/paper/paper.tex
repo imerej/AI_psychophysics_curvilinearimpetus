@@ -95,6 +95,26 @@ McCloskey \& Kohl \citep{mccloskeykohl1983} & six choices, with or without a pri
 
 \new{LTX-Video 2B (\texttt{LTX-Video-0.9.5}) and 13B (\texttt{LTX-Video-0.9.7-dev}) \mbox{\citep{hacohen2024}} received 33 context frames (1.4~s) and produced 81 frames at 24~frames/s: 33 conditioning frames plus 48 new frames (2.0~s). Both used 40 denoising steps and guidance 3; there were six samples per item for 2B (180 attempts) and three for 13B (90 attempts) in the main runs. Their prompt supplied the geometry-derived exit direction and called every tube curved, including the straight control, so the text contradicted the image on straight-control items. The runs also differed in precision and hardware (2B: float16, two T4 GPUs; 13B: bfloat16, A100), so parameter count was not manipulated in isolation. Models that did not give a usable test, and their generation protocols, are described in Appendix~\mbox{\ref{app:vlm}}.}
 
+\new{Table~\mbox{\ref{tab:inputs}} lists every variation of the LTX input used in this paper. Four things varied: the scene (tube shape, speed, layout, bend direction, exit position and heading, and a straight section before the mouth), the prompt (with or without ``curved''; every LTX prompt named the exit direction), the model, and the generation seed. The format of the input never varied for the reported LTX results: 33 conditioning frames at 768$\times$512 and 24~frames/s, ending two or three frames before the mouth, 81 output frames, 40 denoising steps and guidance 3. Each attempt's seed was derived from the item and the sample index; new samples of a scene used new seeds, and the prompt comparison reused the same seeds under both prompts. Conditioning on a single still frame was tried only in the runs reported in Appendix~\mbox{\ref{app:vlm}}.}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{\newcapbox{Every input variation used for the LTX results. Prompt A: ``A glossy red ball with an orange stripe rolls quickly through a curved metal tube lying on a wooden table, filmed from above by a static camera. The ball is moving towards the [exit direction] of the frame; it rolls out of the open end of the tube and keeps rolling across the table. Realistic, smooth continuous motion, static camera, the ball keeps its size, shape and colour.'' Prompt B: the same without ``curved''. Samples: per curved scene / per straight scene, pooled over runs.}}
+\label{tab:inputs}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.2cm}c>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.2cm}}
+\toprule
+Scene set & Scenes & What varies & Prompt & Samples (13B; 2B) \\
+\midrule
+\rowcolor{yellow} Original (main runs) & 30 & 5 shapes $\times$ 2 speeds (120, 200~px/s) $\times$ 3 layouts; layouts 1 and 3 bend down the image and exit high, layout 2 bends up and exits low & A & 3; 6 \\
+\rowcolor{yellow} Original (pooled) & 30 & as above; reruns with new seeds & A (and B, same seeds) & 6/12; 6/12 (B: 3; 3) \\
+\rowcolor{yellow} Mirrored & 30 & original scenes flipped top-to-bottom: layouts 1 and 3 bend up, layout 2 bends down & A & 6/12; 6/12 \\
+\rowcolor{yellow} Height-matched & 24 & 270\dg\ arc and spiral $\times$ 2 speeds $\times$ 6 layouts (3 bend down, 3 up), every exit at mid height & A (13B also B) & 6; 6 (B: 3) \\
+\rowcolor{yellow} Rotated & 60 & 5 shapes $\times$ 2 speeds $\times$ 3 exit headings (left, 15\dg\ above, 15\dg\ below horizontal) $\times$ 2 bend directions & A & 3/3; 3/3 \\
+\rowcolor{yellow} Straight end section & 40 & 270\dg\ arc followed by $L=0$, 28, 56, 112 or 168~px of straight tube $\times$ 2 speeds $\times$ 4 layouts (2 bend down, 2 up), exit at mid height & B & 6; 6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{\texorpdfstring{\new{Trajectory scoring and eligibility}}{Trajectory scoring and eligibility}}
 \label{sec:scoring}
 \new{A colour tracker followed the ball from its last input position by searching near the position predicted from its previous velocity. Coordinates were transformed to an exit frame, with $+x$ along the tangent and $+y$ toward the bending foil. The original score retains points with $x\geq0$ and measures the angle of a straight line joining the first retained point to the last point beyond half the maximum forward travel; this line is the trajectory chord. Angles above $+5$\dg\ are toward the bend, below $-5$\dg\ opposite side, and otherwise tangent-aligned. This score measures the overall direction, not curvature: a straight path at the wrong angle can be counted as an error. Rendered reference checks placed tangent continuations within $\pm0.2$\dg\ and bending foils between 12\dg\ and 58\dg.}
