@@ -8,8 +8,8 @@ Each clip was copied off the pod as soon as it was written. Scored with score_bi
 ## Correction: only seeds 3-5 are new
 The 5 Dec runs (round 5, `round5/per_clip_orig.csv`) had already made seeds j = 6-14 on the straight items with the same
 seed formula. The 35 clips here with j = 6-11 are repeats: all 35 have identical labels and bend angles. So only
-**18 clips (j = 3-5) are new data**. The 8/47 figure first reported here double-counted nothing from the paper's tables,
-but it ignored those 5 Dec clips; use the pooled numbers below.
+**18 clips (j = 3-5) are new data**. The 8/47 figure first reported here left out the other 5 Dec clips and presented
+35 of them as new; use the pooled numbers below.
 
 ## Pooled straight control, LTX 13B original prompt (j = 0-14, 15 samples per item, 90 clips)
 - New j = 3-5: 13 valid of 18; 1 keeps curving, 10 straight, 2 bend outward.
