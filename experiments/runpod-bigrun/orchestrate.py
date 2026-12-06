@@ -261,6 +261,16 @@ if os.environ.get("ROUND") == "7":
     BATCH_RUNS = {"l3"}; BATCH_CAP = 7.3; BATCH_KEY = "batch_r7"
 
 
+# ---------------- round 8 (6 Dec 2026, approved "generate more using the last money, make sure to save generated clips
+# even if the tokens reach 0"): LTX 13B, new seeds on the 6 straight items only. Balance $2.51. The cap keeps a few cents
+# on the balance; pull_clips.py copies each clip off the pod the moment it is written, so a stop at $0 loses nothing.
+STAGES.update({"ltx13b_straight": ("LTX-Video 13B, seeds 3+ on the 6 straight items (seed-major)", "6 x as many seeds as fit", 1.2, 3.0)})
+RUNS.update({"st1": dict(stages=["ltx13b_straight"], setup_h=0.4, cap=float(os.environ.get("ST1_CAP", "2.40")), disk=80,
+                         stim=["old:A1"], hold="cap")})
+LATE_RUNS.add("st1")
+if os.environ.get("ROUND") == "8":
+    TOTAL_CAP = 2.50
+
 def key():
     """RUNPOD_API_KEY from the environment (set in the cloud environment's settings), else ~/.runpod/config.toml."""
     if os.environ.get("RUNPOD_API_KEY"):
