@@ -143,11 +143,12 @@ fig.legend(handles=hl, loc="lower center", ncol=6, frameon=False, fontsize=7, bb
 fig.tight_layout(pad=0.2, rect=(0, 0.08, 1, 1)); fig.savefig(f"{OUT}/fig2_paths.pdf", bbox_inches="tight", pad_inches=0.03); plt.close(fig)
 
 # ---------- Figure 3: event rate among valid clips, and invalid share among all attempts ----------
-fig, axs = plt.subplots(1, 2, figsize=(6.3, 2.35), gridspec_kw=dict(width_ratios=[1.75, 1]))
+fig, ax0 = plt.subplots(figsize=(6.3, 3.3)); figB, axB = plt.subplots(figsize=(3.6, 2.4)); axs = [ax0, axB]
 series = [("LTX-Video 2B", C[0], "o"), ("LTX-Video 13B", C[6], "s"), ("Wan 2.2 A14B", C[1], "D")]
 x = np.arange(5); off = {"LTX-Video 2B": -0.2, "LTX-Video 13B": 0.0, "Wan 2.2 A14B": 0.2}
 ax = axs[0]; stats["fig3_item_ci"] = {}
-for nm, cc, mk in series:
+off = {"LTX-Video 2B": -0.12, "LTX-Video 13B": 0.12}
+for nm, cc, mk in series[:2]:
     d = gens[nm]; v = d[d.label_strict.isin(VALID)].assign(imp=lambda q: q.label_strict == "impetus")
     for i, s_ in enumerate(SHAPES):
         vs = v[v["shape"] == s_]
@@ -158,8 +159,9 @@ for nm, cc, mk in series:
                     ms=4.5 if n >= 5 else 3, mfc=cc if n >= 5 else "white", elinewidth=0.9, capsize=0, label=nm if i == 0 else None)
 ax.set_xticks(x); ax.set_xticklabels([SL[q] for q in SHAPES]); ax.set_ylim(-5, 105); ax.set_yticks([0, 25, 50, 75, 100])
 ax.set_ylabel("% valid clips toward the bend")
-ax.yaxis.grid(True, color=GRID, lw=0.5); ax.set_axisbelow(True); ax.legend(fontsize=6.5, frameon=False, loc="upper left")
-ax.set_title("A  Deviation toward the bend, valid clips", fontsize=8, loc="left", color=INK)
+ax.yaxis.grid(True, color=GRID, lw=0.5); ax.set_axisbelow(True)
+ax.legend(fontsize=7, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2)
+ax.set_title("Deviation toward the bend among valid clips, by tube shape", fontsize=8.5, loc="left", color=INK)
 ax = axs[1]; stats["fig3_invalid"] = {}
 for j, (nm, cc, mk) in enumerate(series):
     d = gens[nm]
@@ -175,8 +177,9 @@ ax.set_ylabel("% of attempts invalid"); ax.yaxis.grid(True, color=GRID, lw=0.5);
 from matplotlib.patches import Patch
 ax.legend(handles=[Patch(facecolor=MUTED, edgecolor=MUTED, label="curved tubes"), Patch(facecolor="white", edgecolor=MUTED, label="straight tube")],
           fontsize=6.5, frameon=False, loc="upper left")
-ax.set_title("B  Invalid among all attempts", fontsize=8, loc="left", color=INK)
+ax.set_title("Invalid among all attempts", fontsize=8, loc="left", color=INK)
 fig.tight_layout(pad=0.3); fig.savefig(f"{OUT}/fig3_main.pdf"); plt.close(fig)
+figB.tight_layout(pad=0.3); figB.savefig(f"{OUT}/figS5_invalid.pdf"); plt.close(figB)
 
 # ---------- Figure 4: judging readouts ----------
 fig, axs = plt.subplots(1, 2, figsize=(6.3, 2.9))
