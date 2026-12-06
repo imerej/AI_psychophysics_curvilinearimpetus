@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Figure 5 (straight end section): every LTX 13B and 2B path, exit-aligned, one panel per straight length L.
-Reads experiments/runpod-bigrun/results-5dec (per_clip_segment.csv, stimuli_meta/). Labels after the scene check.
+Reads results-6dec/per_clip_segment.csv (6 seeds) and results-5dec/stimuli_meta/. Labels after the scene check.
   python segment_figure.py [out_stem]   (default: ../figures/fig5_segment)"""
 import csv, json, math, os, sys
 import numpy as np
@@ -8,7 +8,8 @@ import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-R = os.path.join(HERE, "..", "..", "..", "experiments", "runpod-bigrun", "results-5dec")
+R = os.path.join(HERE, "..", "..", "..", "experiments", "runpod-bigrun", "results-5dec")       # stimulus meta
+R6 = os.path.join(HERE, "..", "..", "..", "experiments", "runpod-bigrun", "results-6dec")      # pooled clips (6 seeds)
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "figures", "fig5_segment")
 META = {f[:-5]: json.load(open(os.path.join(R, "stimuli_meta", f))) for f in os.listdir(os.path.join(R, "stimuli_meta"))}
 
@@ -27,7 +28,7 @@ def aligned(pts, m):
     return q
 
 
-rows = list(csv.DictReader(open(os.path.join(R, "per_clip_segment.csv"))))
+rows = [dict(r, model=r["model"] + "_segment") for r in csv.DictReader(open(os.path.join(R6, "per_clip_segment.csv")))]
 Ls = [0, 28, 56, 112, 168]; col = {"impetus": "#d6427a", "no_bias": "#2a78d6", "centrifugal": "#eb6834"}
 fig, axs = plt.subplots(2, 5, figsize=(11, 4.6), sharex=True, sharey=True)
 for i, (mdl, name) in enumerate([("ltx13b_segment", "LTX-Video 13B"), ("ltx2b_segment", "LTX-Video 2B")]):

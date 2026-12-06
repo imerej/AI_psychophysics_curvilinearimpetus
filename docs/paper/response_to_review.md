@@ -84,3 +84,12 @@ Three sets of new LTX generations, all with the same protocol as the main runs (
 - **Straight end section** (Table 4, Figure 4). The 270° arc, then 0–6 ball widths of straight tube before the mouth. Curving falls with the length of the straight run in both models: 13B from 21/21 to 5/14, 2B from 13/21 to 3/17. The item-level trend gives p = .0001 and .0007. With no arc motion left in the 33 input frames, 1/8 (13B) and 0/9 (2B) outputs curve. The models extend the ball's recent curvature, not the tube's shape.
 
 The data and videos are in `experiments/runpod-bigrun/results-30nov` and `results-5dec`. Figure 4 is drawn by `reanalysis/segment_figure.py`.
+
+## Fourth round: mirrored and rotated layouts, more samples (§5.4, Table 5)
+
+- **Mirror.** All 30 scenes were flipped top-to-bottom. LTX 2B's asymmetry follows the image, not the layout. It follows downward bends in 63/83 (original) and 33/40 (mirrored) valid outputs, and upward bends in 14/46 and 31/87. LTX 13B has the opposite bias: upward bends 43/44 and 89/91, downward bends 63/81 and 35/44. In addition, 43 of its 50 deviating straight-control outputs go up the image.
+- **Neither bias explains the effect.** Against its bias, 2B follows upward bends in 96/261, while only 2/105 of its straight-control outputs deviate upward. 13B follows downward bends in 152/187, against 7/98 deviating downward after a straight tube.
+- **More samples.** Three new seeds were added on every original, mirrored, matched-height and segment scene, and six on each straight control. That gives 48–55 valid straight-control outputs per checkpoint and family. The curved vs straight contrast holds everywhere (output-level p < 10⁻⁵). The straight-end-section trend is stronger with six seeds (ρ = −0.66 and −0.48, both p < .0001).
+- **Rotated scenes** (LTX 2B only). In 60 new scenes the ball leaves heading left or at ±15°. The result is 75/124 vs 4/31, with the same down-the-image bias (46/59 vs 29/65). The 13B outputs for these scenes were lost when the pod reached its cost cap before the stage was saved.
+
+The pooled per-clip scores and the new videos are in `experiments/runpod-bigrun/results-6dec`.
