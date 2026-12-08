@@ -6,33 +6,33 @@ Made by `reanalyze.py` from saved outputs only.
 
 | Model | curved rate [item-bootstrap 95% CI] | straight rate [CI] | difference [CI] | item permutation p (one-sided) | item majority Fisher p |
 |---|---|---|---|---|---|
-| LTX-Video 2B | 0.68 [0.54, 0.80] | 0.04 [0.00, 0.13] | 0.63 [0.48, 0.78] | 0.0001 | 17/24 vs 0/6, p = 0.003 |
-| LTX-Video 13B | 0.86 [0.75, 0.95] | 0.50 [0.11, 0.89] | 0.36 [-0.03, 0.75] | 0.0183 | 20/24 vs 3/5, p = 0.269 |
-| Wan 2.2 | 0.13 [0.00, 0.33] | 0.00 [0.00, 0.00] | 0.13 [0.00, 0.33] | 0.7688 | 2/15 vs 0/2, p = 0.772 |
+| LTX-Video 2B | 0.67 [0.53, 0.81] | 0.00 [0.00, 0.00] | 0.67 [0.53, 0.81] | 0.0000 | 17/24 vs 0/6, p = 0.003 |
+| LTX-Video 13B | 0.89 [0.79, 0.97] | 0.62 [0.14, 1.00] | 0.26 [-0.14, 0.73] | 0.0391 | 20/24 vs 3/5, p = 0.269 |
+| Wan 2.2 | 0.25 [0.00, 0.75] | 0.00 [0.00, 0.00] | 0.25 [0.00, 0.75] | 0.6675 | 1/4 vs 0/2, p = 0.667 |
 
 ## R2. Sensitivity to exclusions
 
 | Model | strict (paper) curved / straight | lenient: no scene check | worst case: excluded curved = not curving, excluded straight = curving | worst-case Fisher p (clip level) |
 |---|---|---|---|---|
-| LTX-Video 2B | 81/120 (68%) / 1/24 (4%) | 91/133 (68%) / 2/30 (7%) | 81/144 (56%) / 13/36 (36%) | 0.024 |
-| LTX-Video 13B | 54/63 (86%) / 5/10 (50%) | 58/67 (87%) / 5/11 (45%) | 54/72 (75%) / 13/18 (72%) | 0.51 |
-| Wan 2.2 | 2/15 (13%) / 0/2 (0%) | 4/24 (17%) / 0/2 (0%) | 2/24 (8%) / 4/6 (67%) | 1 |
+| LTX-Video 2B | 75/112 (67%) / 0/20 (0%) | 84/124 (68%) / 1/25 (4%) | 75/144 (52%) / 16/36 (44%) | 0.26 |
+| LTX-Video 13B | 56/63 (89%) / 5/8 (62%) | 58/65 (89%) / 5/9 (56%) | 56/72 (78%) / 15/18 (83%) | 0.8 |
+| Wan 2.2 | 1/4 (25%) / 0/2 (0%) | 2/5 (40%) / 0/2 (0%) | 1/24 (4%) / 4/6 (67%) | 1 |
 
 ## R3. Sensitivity to the 5° threshold (strictly valid clips, keeps curving = bend > threshold)
 
 | Model | 2.5°: curved / straight | 5°: curved / straight | 10°: curved / straight | 15°: curved / straight | 20°: curved / straight | 30°: curved / straight |
 |---|---|---|---|---|---|---|
-| LTX-Video 2B | 72% / 4% | 68% / 4% | 56% / 4% | 49% / 0% | 38% / 0% | 28% / 0% |
-| LTX-Video 13B | 86% / 60% | 86% / 50% | 75% / 50% | 71% / 50% | 68% / 50% | 60% / 40% |
-| Wan 2.2 | 13% / 0% | 13% / 0% | 0% / 0% | 0% / 0% | 0% / 0% | 0% / 0% |
+| LTX-Video 2B | 72% / 0% | 67% / 0% | 57% / 0% | 50% / 0% | 39% / 0% | 29% / 0% |
+| LTX-Video 13B | 89% / 62% | 89% / 62% | 79% / 62% | 76% / 62% | 71% / 62% | 63% / 62% |
+| Wan 2.2 | 25% / 0% | 25% / 0% | 0% / 0% | 0% / 0% | 0% / 0% | 0% / 0% |
 
 ## R4. Consistency across seeds and across model size
 
-- LTX-Video 2B: 10/24 curved items have all valid samples agreeing; within-item agreement 0.70 vs chance 0.56 (Fleiss-type kappa 0.32).
-- LTX-Video 13B: 16/22 curved items have all valid samples agreeing; within-item agreement 0.80 vs chance 0.76 (Fleiss-type kappa 0.20).
-- Item rates of LTX 2B and 13B on the same curved items: Spearman rho = -0.14 (n = 24, p = 0.51).
-- LTX-Video 2B by speed (curved tubes): 120 px/s 42/66 (64%), 200 px/s 39/54 (72%)
-- LTX-Video 13B by speed (curved tubes): 120 px/s 27/32 (84%), 200 px/s 27/31 (87%)
+- LTX-Video 2B: 11/24 curved items have all valid samples agreeing; within-item agreement 0.73 vs chance 0.56 (Fleiss-type kappa 0.38).
+- LTX-Video 13B: 19/24 curved items have all valid samples agreeing; within-item agreement 0.83 vs chance 0.80 (Fleiss-type kappa 0.16).
+- Item rates of LTX 2B and 13B on the same curved items: Spearman rho = -0.26 (n = 24, p = 0.22).
+- LTX-Video 2B by speed (curved tubes): 120 px/s 36/60 (60%), 200 px/s 39/52 (75%)
+- LTX-Video 13B by speed (curved tubes): 120 px/s 28/32 (88%), 200 px/s 28/31 (90%)
 
 ## R5. V-JEPA 2: paired item-level tests per view
 

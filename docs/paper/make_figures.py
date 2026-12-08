@@ -172,7 +172,7 @@ for j, (nm, cc, mk) in enumerate(series):
         xx = j + (k_ - 0.5) * 0.36
         ax.bar(xx, 100 * bad / n, width=0.34, color=cc if cond == "curved" else "white", edgecolor=cc, lw=1)
         ax.text(xx, 100 * bad / n + 2, f"{bad}/{n}", fontsize=5.5, color=INK, ha="center")
-ax.set_xticks(range(3)); ax.set_xticklabels(["LTX 2B", "LTX 13B", "Wan 2.2"]); ax.set_ylim(0, 80)
+ax.set_xticks(range(3)); ax.set_xticklabels(["LTX 2B", "LTX 13B", "Wan 2.2"]); ax.set_ylim(0, 105)
 ax.set_ylabel("% of attempts invalid"); ax.yaxis.grid(True, color=GRID, lw=0.5); ax.set_axisbelow(True)
 from matplotlib.patches import Patch
 ax.legend(handles=[Patch(facecolor=MUTED, edgecolor=MUTED, label="curved tubes"), Patch(facecolor="white", edgecolor=MUTED, label="straight tube")],

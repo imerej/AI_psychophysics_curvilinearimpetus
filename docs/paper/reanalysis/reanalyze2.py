@@ -56,19 +56,21 @@ def fisher_greater(a, b, c, d):
 
 
 # ---------- R7: outcome flow ----------
-md.append("## R7. Outcome of every attempt (mutually exclusive)\n")
-md.append("Valid: toward the bend (> +5°), tangent-aligned (±5°), opposite side (< −5°). Invalid: generated-scene failures "
-          "(scene changed or second ball; ball stopped) and tracking/quality failures (degraded, lost).\n")
-md.append("| Model | Tubes | Attempts | Toward bend | Tangent | Opposite | Scene changed | Stopped | Degraded | Lost |\n|---|---|---|---|---|---|---|---|---|---|")
+md.append("## R7. Outcome of every attempt\n")
+md.append("Valid: toward the bend (> +5°), tangent-aligned (±5°), opposite side (< −5°). Invalid: every flag that triggered "
+          "is counted (a clip can carry several): lost, degraded, scene (scene changed or second ball), stop (speed near zero), "
+          "reverse (turn-around or sharp turn). Rescoring v3 (experiments/rescore_v3).\n")
+md.append("| Model | Tubes | Attempts | Toward bend | Tangent | Opposite | Invalid | Scene | Stop | Reverse | Degraded | Lost | >1 flag |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|")
 R["R7"] = {}
-CAT = [("impetus", "Toward bend"), ("no_bias", "Tangent"), ("centrifugal", "Opposite"), ("invalid_scene", "Scene"),
-       ("invalid_stopped", "Stopped"), ("invalid_degraded", "Degraded"), ("invalid_lost", "Lost")]
+FL = ["f_scene", "f_stop", "f_reverse", "f_degraded", "f_lost"]
 for m in NAMES:
     for cond, sub in [("curved", gen[(gen.model == m) & gen.curved]), ("straight", gen[(gen.model == m) & ~gen.curved])]:
-        cnt = {k: int((sub.label_strict == k).sum()) for k, _ in CAT}
-        assert sum(cnt.values()) == len(sub), (m, cond, sub.label_strict.unique())
-        R["R7"][f"{m}|{cond}"] = dict(n=len(sub), **cnt)
-        md.append(f"| {NAMES[m]} | {cond} | {len(sub)} | " + " | ".join(str(cnt[k]) for k, _ in CAT) + " |")
+        cnt = {k: int((sub.label_strict == k).sum()) for k in VALID}
+        inv = sub[~sub.label_strict.isin(VALID)]
+        fl = {f: int(inv[f].astype(bool).sum()) for f in FL}
+        multi = int((inv[FL].astype(bool).sum(axis=1) > 1).sum())
+        R["R7"][f"{m}|{cond}"] = dict(n=len(sub), **cnt, invalid=len(inv), **fl, multi=multi)
+        md.append(f"| {NAMES[m]} | {cond} | {len(sub)} | " + " | ".join(str(cnt[k]) for k in VALID) + f" | {len(inv)} | " + " | ".join(str(fl[f]) for f in FL) + f" | {multi} |")
 
 # ---------- R8: item-level exclusion bounds ----------
 md.append("\n## R8. Exclusion bounds with the item as the unit\n")
@@ -476,43 +478,10 @@ for m in NAMES:
     md.append(f"- {NAMES[m]}: curved event items, bend down vs bend up, two-sided Fisher p = {o['p_two_sided']:.2g}; "
               f"valid curved-clip rate down {o['down']['rate']}, up {o['up']['rate']}, equal-weight mean {o.get('equal_weight_rate')}")
 
-# ---------- R16: 'stopped' outputs scored by direction ----------
-EXC = 30.0   # px of sideways excursion after the mouth, about one ball width in the 768-px frames
-md.append("\n## R16. 'Stopped' outputs scored by the direction of their movement\n")
-md.append(f"A clip labelled stopped is rescored when its ball moves at least {EXC:.0f} px sideways (about one ball width) "
-          "after the tube mouth: toward the bend becomes an event, the other side "
-          "opposite-side; on the straight tube either side is an event. Smaller movements stay excluded as stalls. Everything else is unchanged.\n")
-md.append("| Model | stopped: toward / opposite / stall (curved) | stopped: toward / opposite / stall (straight) | items: curved vs straight, one-sided p |\n|---|---|---|---|")
-R["R16"] = {}
-
-
-def stopped_dir(r):
-    pts = np.array([p if p is not None else [np.nan, np.nan] for p in json.loads(r.path)], float)
-    q = post_mouth(pts, items[r.item_id])
-    if len(q) < 2:
-        return "stall"
-    hi, lo = np.nanmax(q[:, 1]), np.nanmin(q[:, 1])
-    if max(hi, -lo) < EXC:
-        return "stall"
-    return "toward" if hi >= -lo else "opposite"
-
-
-g2 = gen.copy()
-g2["stop_dir"] = None
-sel = g2.label_strict == "invalid_stopped"
-g2.loc[sel, "stop_dir"] = [stopped_dir(r) for _, r in g2[sel].iterrows()]
-g2.loc[g2.stop_dir == "toward", ["valid", "event"]] = [True, True]
-g2.loc[g2.stop_dir == "opposite", ["valid", "event"]] = [True, False]
-g2.loc[(g2.stop_dir == "opposite") & ~g2.curved, "event"] = True   # straight tube: either side is a deviation
-for m in NAMES:
-    d = g2[g2.model == m]
-    cnt = {c: [int(((d.stop_dir == k) & (d.curved == c)).sum()) for k in ["toward", "opposite", "stall"]] for c in [True, False]}
-    it = item_major(d); c, st = it[it.curved], it[~it.curved]
-    p = fisher_greater(int(c.maj.sum()), int((~c.maj).sum()), int(st.maj.sum()), int((~st.maj).sum()))
-    R["R16"][m] = dict(curved=cnt[True], straight=cnt[False], items=((int(c.maj.sum()), len(c)), (int(st.maj.sum()), len(st))), p=p,
-                       curved_clip_rate=round(float(d[d.valid & d.curved].event.mean()), 3))
-    md.append(f"| {NAMES[m]} | {' / '.join(map(str, cnt[True]))} | {' / '.join(map(str, cnt[False]))} | "
-              f"{int(c.maj.sum())}/{len(c)} vs {int(st.maj.sum())}/{len(st)}, p = {p:.3g} |")
+# ---------- R16: retired ----------
+md.append("\n## R16. 'Stopped' outputs scored by direction: retired\n")
+md.append("The v3 rescoring replaced the forward-travel 'stopped' rule by the Stop and Reverse flags, so loops and sideways "
+          "veers are now scored by direction directly.\n")
 
 json.dump(R, open(os.path.join(HERE, "results2.json"), "w"), indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o))
 open(os.path.join(HERE, "tables2.md"), "w").write("# Reanalysis 2 (review of 29 Nov 2026)\n\n" + "\n".join(md) + "\n")

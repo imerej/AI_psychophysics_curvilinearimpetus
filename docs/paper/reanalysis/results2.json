@@ -2,63 +2,81 @@
  "R7": {
   "ltx2b|curved": {
    "n": 144,
-   "impetus": 81,
+   "impetus": 75,
    "no_bias": 23,
-   "centrifugal": 16,
-   "invalid_scene": 13,
-   "invalid_stopped": 7,
-   "invalid_degraded": 3,
-   "invalid_lost": 1
+   "centrifugal": 14,
+   "invalid": 32,
+   "f_scene": 13,
+   "f_stop": 9,
+   "f_reverse": 8,
+   "f_degraded": 4,
+   "f_lost": 1,
+   "multi": 3
   },
   "ltx2b|straight": {
    "n": 36,
-   "impetus": 1,
-   "no_bias": 23,
+   "impetus": 0,
+   "no_bias": 20,
    "centrifugal": 0,
-   "invalid_scene": 6,
-   "invalid_stopped": 2,
-   "invalid_degraded": 4,
-   "invalid_lost": 0
+   "invalid": 16,
+   "f_scene": 7,
+   "f_stop": 6,
+   "f_reverse": 1,
+   "f_degraded": 4,
+   "f_lost": 0,
+   "multi": 2
   },
   "ltx13b|curved": {
    "n": 72,
-   "impetus": 54,
-   "no_bias": 4,
-   "centrifugal": 5,
-   "invalid_scene": 4,
-   "invalid_stopped": 4,
-   "invalid_degraded": 1,
-   "invalid_lost": 0
+   "impetus": 56,
+   "no_bias": 3,
+   "centrifugal": 4,
+   "invalid": 9,
+   "f_scene": 2,
+   "f_stop": 3,
+   "f_reverse": 3,
+   "f_degraded": 1,
+   "f_lost": 0,
+   "multi": 0
   },
   "ltx13b|straight": {
    "n": 18,
-   "impetus": 2,
-   "no_bias": 5,
-   "centrifugal": 3,
-   "invalid_scene": 1,
-   "invalid_stopped": 6,
-   "invalid_degraded": 1,
-   "invalid_lost": 0
+   "impetus": 3,
+   "no_bias": 3,
+   "centrifugal": 2,
+   "invalid": 10,
+   "f_scene": 1,
+   "f_stop": 4,
+   "f_reverse": 6,
+   "f_degraded": 1,
+   "f_lost": 0,
+   "multi": 2
   },
   "wan22|curved": {
    "n": 24,
-   "impetus": 2,
-   "no_bias": 8,
-   "centrifugal": 5,
-   "invalid_scene": 9,
-   "invalid_stopped": 0,
-   "invalid_degraded": 0,
-   "invalid_lost": 0
+   "impetus": 1,
+   "no_bias": 3,
+   "centrifugal": 0,
+   "invalid": 20,
+   "f_scene": 9,
+   "f_stop": 1,
+   "f_reverse": 19,
+   "f_degraded": 0,
+   "f_lost": 0,
+   "multi": 8
   },
   "wan22|straight": {
    "n": 6,
    "impetus": 0,
    "no_bias": 2,
    "centrifugal": 0,
-   "invalid_scene": 0,
-   "invalid_stopped": 0,
-   "invalid_degraded": 0,
-   "invalid_lost": 4
+   "invalid": 4,
+   "f_scene": 0,
+   "f_stop": 0,
+   "f_reverse": 4,
+   "f_degraded": 0,
+   "f_lost": 4,
+   "multi": 4
   }
  },
  "R8": {
@@ -80,10 +98,10 @@
      24
     ],
     "straight": [
-     1,
+     0,
      6
     ],
-    "p": 0.15632183908045977
+    "p": 0.03126436781609195
    },
    "dropped": []
   },
@@ -101,49 +119,60 @@
    },
    "adverse": {
     "curved": [
-     18,
+     20,
      24
     ],
     "straight": [
-     4,
+     5,
      6
     ],
-    "p": 0.5195402298850573
+    "p": 0.7017388741526673
    },
    "dropped": [
-    "A1_tube_straight_v200_s2"
+    "A1_tube_straight_v200_s3"
    ]
   },
   "wan22": {
    "primary": {
     "curved": [
-     2,
-     15
+     1,
+     4
     ],
     "straight": [
      0,
      2
     ],
-    "p": 0.7720588235294118
+    "p": 0.6666666666666667
    },
    "adverse": {
     "curved": [
-     2,
+     1,
      24
     ],
     "straight": [
      4,
      6
     ],
-    "p": 0.9997557997557998
+    "p": 0.9999578965096206
    },
    "dropped": [
     "A1_tube_c180_v120_s1",
+    "A1_tube_c180_v120_s2",
+    "A1_tube_c180_v120_s3",
     "A1_tube_c180_v200_s1",
+    "A1_tube_c180_v200_s2",
+    "A1_tube_c180_v200_s3",
     "A1_tube_c270_v120_s1",
+    "A1_tube_c270_v120_s2",
     "A1_tube_c270_v120_s3",
     "A1_tube_c270_v200_s1",
+    "A1_tube_c270_v200_s2",
+    "A1_tube_c270_v200_s3",
+    "A1_tube_c90_v120_s2",
+    "A1_tube_c90_v120_s3",
+    "A1_tube_c90_v200_s2",
     "A1_tube_spiral_v120_s1",
+    "A1_tube_spiral_v120_s2",
     "A1_tube_spiral_v120_s3",
     "A1_tube_spiral_v200_s1",
     "A1_tube_spiral_v200_s3",
@@ -159,27 +188,27 @@
    "blocks": 6,
    "per_block": [
     0.89,
-    0.25,
+    0.17,
     0.8,
-    0.65,
-    0.42,
+    0.94,
+    0.39,
     0.94
    ],
-   "mean": 0.657,
-   "p": 0.000128,
+   "mean": 0.687,
+   "p": 0.000192,
    "n_perm": 15625
   },
   "ltx13b": {
    "blocks": 5,
    "per_block": [
-    0.12,
+    -0.21,
     0.0,
-    0.75,
     0.83,
-    -0.17
+    0.88,
+    0.0
    ],
-   "mean": 0.308,
-   "p": 0.0528,
+   "mean": 0.3,
+   "p": 0.064,
    "n_perm": 3125
   },
   "wan22": {
@@ -195,88 +224,88 @@
  },
  "R10": {
   "ltx2b|curved": {
-   "valid": 120,
-   "events": 81,
-   "curving": 76,
+   "valid": 112,
+   "events": 75,
+   "curving": 70,
    "aimed": 2,
    "other": 3,
-   "med_release": 5.1,
-   "med_turning": 39.2,
-   "decaying": 37,
+   "med_release": 6.8,
+   "med_turning": 38.1,
+   "decaying": 38,
    "tax_all": {
-    "curving toward bend": 93,
+    "curving toward bend": 85,
     "straight, aimed toward bend": 3,
-    "straight, tangent": 8,
-    "straight, aimed outward": 14,
+    "straight, tangent": 6,
+    "straight, aimed outward": 16,
     "curving outward": 2
    }
   },
   "ltx2b|straight": {
-   "valid": 24,
-   "events": 1,
+   "valid": 20,
+   "events": 0,
    "curving": 0,
    "aimed": 0,
-   "other": 1,
-   "med_release": -1.4,
-   "med_turning": 2.1,
+   "other": 0,
+   "med_release": null,
+   "med_turning": null,
    "decaying": 0,
    "tax_all": {
-    "curving toward bend": 2,
+    "curving toward bend": 0,
     "straight, aimed toward bend": 0,
     "straight, tangent": 20,
     "straight, aimed outward": 0,
-    "curving outward": 2
+    "curving outward": 0
    }
   },
   "ltx13b|curved": {
    "valid": 63,
-   "events": 54,
-   "curving": 50,
+   "events": 56,
+   "curving": 53,
    "aimed": 0,
-   "other": 4,
-   "med_release": 12.4,
-   "med_turning": 136.2,
-   "decaying": 32,
+   "other": 3,
+   "med_release": 13.1,
+   "med_turning": 135.2,
+   "decaying": 31,
    "tax_all": {
-    "curving toward bend": 52,
+    "curving toward bend": 54,
     "straight, aimed toward bend": 0,
-    "straight, tangent": 4,
+    "straight, tangent": 3,
     "straight, aimed outward": 2,
-    "curving outward": 5
+    "curving outward": 4
    }
   },
   "ltx13b|straight": {
-   "valid": 10,
-   "events": 2,
-   "curving": 1,
+   "valid": 8,
+   "events": 3,
+   "curving": 3,
    "aimed": 0,
-   "other": 1,
-   "med_release": 17.0,
-   "med_turning": -32.6,
-   "decaying": 0,
+   "other": 0,
+   "med_release": 19.8,
+   "med_turning": 111.2,
+   "decaying": 2,
    "tax_all": {
-    "curving toward bend": 2,
+    "curving toward bend": 3,
     "straight, aimed toward bend": 0,
     "straight, tangent": 3,
     "straight, aimed outward": 0,
-    "curving outward": 5
+    "curving outward": 2
    }
   },
   "wan22|curved": {
-   "valid": 15,
-   "events": 2,
+   "valid": 4,
+   "events": 1,
    "curving": 0,
-   "aimed": 2,
+   "aimed": 1,
    "other": 0,
-   "med_release": 12.9,
-   "med_turning": -9.3,
+   "med_release": 12.7,
+   "med_turning": -9.2,
    "decaying": 0,
    "tax_all": {
-    "curving toward bend": 3,
-    "straight, aimed toward bend": 2,
-    "straight, tangent": 6,
+    "curving toward bend": 0,
+    "straight, aimed toward bend": 1,
+    "straight, tangent": 3,
     "straight, aimed outward": 0,
-    "curving outward": 4
+    "curving outward": 0
    }
   },
   "wan22|straight": {
@@ -299,19 +328,19 @@
   "item_test": {
    "ltx2b": {
     "curved": [
-     20,
+     17,
      24
     ],
     "straight": [
      0,
      6
     ],
-    "p": 0.0003536693191865605,
+    "p": 0.0028899835796387515,
     "clips": [
-     93,
-     120,
-     4,
-     24
+     85,
+     112,
+     0,
+     20
     ]
    },
    "ltx13b": {
@@ -325,25 +354,25 @@
     ],
     "p": 0.26926024167403484,
     "clips": [
-     52,
+     54,
      63,
-     7,
-     10
+     5,
+     8
     ]
    },
    "wan22": {
     "curved": [
-     3,
-     15
+     0,
+     4
     ],
     "straight": [
      0,
      2
     ],
-    "p": 0.6691176470588236,
+    "p": 1.0,
     "clips": [
-     3,
-     15,
+     0,
+     4,
      0,
      2
     ]
@@ -529,68 +558,68 @@
  },
  "R12": {
   "ltx2b|curved": {
-   "n": 120,
+   "n": 112,
    "best": {
-    "tangent": 59,
-    "constant curvature": 35,
-    "decaying curvature": 26
+    "tangent": 54,
+    "constant curvature": 34,
+    "decaying curvature": 24
    },
    "median": {
-    "tangent": 45.4,
-    "constant curvature": 76.8,
-    "decaying curvature": 61.8
+    "tangent": 49.5,
+    "constant curvature": 85.6,
+    "decaying curvature": 63.5
    }
   },
   "ltx2b|straight": {
-   "n": 24,
+   "n": 20,
    "best": {
-    "tangent": 24,
+    "tangent": 20,
     "constant curvature": 0,
     "decaying curvature": 0
    },
    "median": {
-    "tangent": 0.8,
-    "constant curvature": 0.8,
-    "decaying curvature": 0.8
+    "tangent": 0.7,
+    "constant curvature": 0.7,
+    "decaying curvature": 0.7
    }
   },
   "ltx13b|curved": {
    "n": 63,
    "best": {
-    "tangent": 15,
-    "constant curvature": 42,
+    "tangent": 13,
+    "constant curvature": 44,
     "decaying curvature": 6
    },
    "median": {
-    "tangent": 99.7,
-    "constant curvature": 55.2,
-    "decaying curvature": 67.8
+    "tangent": 96.8,
+    "constant curvature": 54.6,
+    "decaying curvature": 68.4
    }
   },
   "ltx13b|straight": {
-   "n": 10,
+   "n": 8,
    "best": {
-    "tangent": 10,
+    "tangent": 8,
     "constant curvature": 0,
     "decaying curvature": 0
    },
    "median": {
-    "tangent": 55.1,
-    "constant curvature": 55.1,
-    "decaying curvature": 55.1
+    "tangent": 23.1,
+    "constant curvature": 23.1,
+    "decaying curvature": 23.1
    }
   },
   "wan22|curved": {
-   "n": 15,
+   "n": 4,
    "best": {
-    "tangent": 15,
+    "tangent": 4,
     "constant curvature": 0,
     "decaying curvature": 0
    },
    "median": {
-    "tangent": 10.0,
-    "constant curvature": 70.5,
-    "decaying curvature": 56.8
+    "tangent": 6.0,
+    "constant curvature": 58.9,
+    "decaying curvature": 38.8
    }
   },
   "wan22|straight": {
@@ -715,11 +744,11 @@
      4
     ],
     "curved_clips": [
-     66,
+     64,
      6,
-     3
+     2
     ],
-    "rate": 0.88
+    "rate": 0.889
    },
    "up": {
     "curved_items": [
@@ -731,14 +760,14 @@
      2
     ],
     "curved_clips": [
-     15,
+     11,
      17,
-     13
+     12
     ],
-    "rate": 0.333
+    "rate": 0.275
    },
    "p_two_sided": 2.311443959041213e-05,
-   "equal_weight_rate": 0.607
+   "equal_weight_rate": 0.582
   },
   "ltx13b": {
    "down": {
@@ -747,15 +776,15 @@
      16
     ],
     "straight_items": [
-     2,
-     4
+     1,
+     3
     ],
     "curved_clips": [
-     32,
-     4,
-     5
+     34,
+     3,
+     4
     ],
-    "rate": 0.78
+    "rate": 0.829
    },
    "up": {
     "curved_items": [
@@ -763,8 +792,8 @@
      8
     ],
     "straight_items": [
-     1,
-     1
+     2,
+     2
     ],
     "curved_clips": [
      22,
@@ -774,13 +803,13 @@
     "rate": 1.0
    },
    "p_two_sided": 0.26218708827404474,
-   "equal_weight_rate": 0.89
+   "equal_weight_rate": 0.914
   },
   "wan22": {
    "down": {
     "curved_items": [
      0,
-     7
+     3
     ],
     "straight_items": [
      0,
@@ -788,103 +817,29 @@
     ],
     "curved_clips": [
      0,
-     6,
-     1
+     3,
+     0
     ],
     "rate": 0.0
    },
    "up": {
     "curved_items": [
-     2,
-     8
+     1,
+     1
     ],
     "straight_items": [
      0,
      0
     ],
     "curved_clips": [
-     2,
-     2,
-     4
+     1,
+     0,
+     0
     ],
-    "rate": 0.25
+    "rate": 1.0
    },
-   "p_two_sided": 0.46666666666666673,
-   "equal_weight_rate": 0.125
-  }
- },
- "R16": {
-  "ltx2b": {
-   "curved": [
-    4,
-    2,
-    1
-   ],
-   "straight": [
-    0,
-    0,
-    2
-   ],
-   "items": [
-    [
-     17,
-     24
-    ],
-    [
-     0,
-     6
-    ]
-   ],
-   "p": 0.0028899835796387515,
-   "curved_clip_rate": 0.675
-  },
-  "ltx13b": {
-   "curved": [
-    4,
-    0,
-    0
-   ],
-   "straight": [
-    2,
-    0,
-    4
-   ],
-   "items": [
-    [
-     21,
-     24
-    ],
-    [
-     4,
-     6
-    ]
-   ],
-   "p": 0.2543471853816681,
-   "curved_clip_rate": 0.866
-  },
-  "wan22": {
-   "curved": [
-    0,
-    0,
-    0
-   ],
-   "straight": [
-    0,
-    0,
-    0
-   ],
-   "items": [
-    [
-     2,
-     15
-    ],
-    [
-     0,
-     2
-    ]
-   ],
-   "p": 0.7720588235294118,
-   "curved_clip_rate": 0.133
+   "p_two_sided": 0.25,
+   "equal_weight_rate": 0.5
   }
  }
 }
