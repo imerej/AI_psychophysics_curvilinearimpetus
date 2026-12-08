@@ -1,0 +1,5 @@
+# Rescoring v3 (8 Dec 2026)
+
+- `score_v3.py`: tracks the striped ball (red, orange and yellow), stores every exclusion flag (lost, degraded, scene, stop, reverse), replaces the old 'stopped' rule (< 48 px of forward travel) by Stop (speed < 20% of the input speed for 6 tracked frames while on screen) and Reverse (a heading jump > 75 deg between successive 2-frame steps of a moving ball, the first step compared with the input's last velocity; positions within 1.5 ball radii of the picture edge ignored). Output: `scored/<job>.csv`, one row per saved LTX clip (the 2B October clips come from the Kaggle kernel `slide21-gen-v2-all`, set `KAG2B` to its `out/ltx` folder).
+- `apply_v3.py`: writes the new labels into every per-clip table the paper reads (old labels kept as `label_v2`, `label_strict_v2`). Wan 2.2 and Cosmos clips were not saved: their rows are rescored from the stored path and statistics (red-only tracker).
+- `summary_v3.py` -> `summary_v3.md`: exclusion flags and the main contrasts, old vs new.

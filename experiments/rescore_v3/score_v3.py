@@ -132,9 +132,14 @@ def scene_stats(frames, mask, ref_i, ball_r):
     return float(np.percentile(ch, 90)), two
 
 
-def motion_flags(xy, start_xy, v_in, step, on_screen):
-    """stop and reverse flags from the tracked path (frames after the last conditioning frame)."""
+def motion_flags(xy, start_xy, v_in, step, on_screen, frame=None):
+    """stop and reverse flags from the tracked path (frames after the last conditioning frame).
+    frame = (W, H, margin): positions within margin of the picture edge (ball partly outside) are ignored."""
     T = len(xy)
+    if frame is not None:
+        W, H, mg = frame; xy = xy.copy()
+        edge = (xy[:, 0] < mg) | (xy[:, 0] > W - mg) | (xy[:, 1] < mg) | (xy[:, 1] > H - mg)
+        xy[edge] = np.nan
     # stop: run of tracked frames with speed below STOP_FRAC * step, before the ball leaves the picture
     sp = np.full(T, np.nan)
     for t in range(1, T):
@@ -201,7 +206,7 @@ def score_clip(args):
     q = rotate(xy, exit_xy, ang) - exit_xy
     fwd = float(np.nanmax(q[:, 0])) if found.any() else float("nan")
     v_in = bxy[c_end] - bxy[c_end - 2]
-    stop, rev, rev_deg, stop_at, speed_ratio, sp = motion_flags(xy, start_xy, v_in, step, span)
+    stop, rev, rev_deg, stop_at, speed_ratio, sp = motion_flags(xy, start_xy, v_in, step, span, (W, H, 1.5 * ball_r))
     changed, two = scene_stats(frames, mask, COND - 1, ball_r)
     flags = dict(f_lost=lab == "invalid_lost", f_degraded=bool(area_frac < MIN_AREA_FRAC or area_frac > MAX_AREA_FRAC or missing > MAX_MISSING),
                  f_scene=bool(changed > MAX_CHANGED or two >= MAX_TWO), f_stop=bool(stop), f_reverse=bool(rev))
