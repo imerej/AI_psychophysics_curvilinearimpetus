@@ -139,8 +139,8 @@ for ax, m, nm in zip(axs, ["ltx2b", "ltx13b"], ["LTX-Video 2B", "LTX-Video 13B"]
                 v = [np.nan if x is None else x / st for x in json.loads(s_)][:48]; M[i, :len(v)] = v
             med = np.nanmedian(M, 0); q1, q3 = np.nanpercentile(M, 25, 0), np.nanpercentile(M, 75, 0)
             t = np.arange(48) / 24
-            ax.plot(t[1:], med[1:], ls, color=cols[sp], lw=1.4, label=f"{sp} px/s, {'curved' if cur else 'straight'} tubes")
-            if cur: ax.fill_between(t[1:], q1[1:], q3[1:], color=cols[sp], alpha=.15, lw=0)
+            ax.plot(t[1:47], med[1:47], ls, color=cols[sp], lw=1.4, label=f"{sp} px/s, {'curved' if cur else 'straight'} tubes")
+            if cur: ax.fill_between(t[1:47], q1[1:47], q3[1:47], color=cols[sp], alpha=.15, lw=0)
             P(f"- {m} {sp} px/s {'curved' if cur else 'straight'}: median speed ratio at 0.25 s {np.nanmedian(M[:, 6]):.2f}, 1 s {np.nanmedian(M[:, 24]):.2f}, 1.9 s {np.nanmedian(M[:, 46]):.2f} (n = {len(y)})")
     ax.axhline(1, color="#1a7f37", lw=1); ax.set_title(nm, fontsize=9); ax.set_xlabel("time after the last input frame (s)")
     ax.set_ylim(0, 1.6)

@@ -1,0 +1,929 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[normalem]{ulem}
+\newcommand\hl[1]{#1}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{newunicodechar}
+\usepackage[section]{placeins}
+\newunicodechar{°}{\ensuremath{^\circ}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{χ}{\ensuremath{\chi}}
+\newunicodechar{±}{\ensuremath{\pm}}
+\newunicodechar{²}{\ensuremath{^{2}}}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{3}
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Impetus in the Machine: Probing Physical Prediction through Human-Like Errors},
+  pdfauthor={Jérémie ROBIN Sungkyunkwan Psychologie Departement},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Impetus in the Machine: Probing Physical Prediction through Human-Like Errors}
+\author{Jérémie ROBIN\\
+Sungkyunkwan Psychologie Departement}
+\date{}
+
+\usepackage[numbers,sort&compress,square]{natbib}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+When asked where a ball goes after leaving a curved tube, about a third of people predict a path that keeps curving, despite Newtonian mechanics predicting a straight line. Intuitive physics, the non-verbal grasp of how the physical world behaves that appears early in childhood, has been proposed as a core component of human intelligence and of progress toward artificial general intelligence \cite{lecun2022path}. Yet AI models are usually scored as right or wrong rather than compared with specific human errors. Comparing error patterns gives a sharper test of what physical knowledge video models acquire, and may shed light on the origin of the human error, whose basis --explicit beliefs about motion, learned perceptual expectations, or both-- remains unclear. We tested whether video generators continue a ball\textquotesingle s motion toward the tube\textquotesingle s bend after release. In the main runs, LTX-Video 2B and 13B did so in \hl{67\% and 89\% of valid curved-tube outputs, against 0\% (0/20) and 62\% (5/8)} after a straight tube, counting straight-tube deviations in either direction \hl{(45\% of 96} straight-tube outputs for 13B in larger follow-up samples). Straight-tube deviations, more frequent for 13B, went to either side of the path, whereas curved-tube deviations followed the bend. The error grew with the curvature at the exit, clearly for 13B and moderately for 2B, and was substantially reduced when a straight section preceded the exit. These findings are consistent with learned expectations about recent motion persisting after a physical constraint is removed. They motivate matched human experiments to test whether a similar process contributes to the human error.
+\end{abstract}
+
+\hypertarget{introduction}{%
+\section{Introduction}\label{introduction}}
+
+People make systematic errors when predicting motion. In the curved-tube problem, a ball travels through a tube lying on a horizontal surface, and an observer predicts its path after release. With no lateral force after the exit, the ball should move along the tangent. Some observers instead draw a path that continues to curve in the direction of the tube \cite{mccloskey1980curvilinear,mccloskey1983naive,mccloskey1983theories}. This response is called the curvilinear impetus error, and is one of the best-documented failures of intuitive physics.
+
+Several mechanisms may explain a curved response. Observers may hold an explicit belief that objects carry an internal curvilinear "impetus" \cite{mccloskey1980curvilinear,mccloskey1983theories} ---even after formal physics training \cite{kozhevnikov2001impetus}--- or may rely on heuristics that give a quick answer without performing a detailed mental simulation of motion \cite{ludwinpeery2021limits}. Simulation accounts, by contrast, propose that people predict physical events by running approximate, probabilistic mental simulations of the scene \cite{battaglia2013simulation}. Alternatively, experience with constrained motion may lead people to expect curvature to persist even when its physical cause disappears. This possibility is central to the present study. Finally, perceptual and memory processes may contribute to the error: remembered positions tend to shift forward along the anticipated trajectory (representational momentum \cite{freyd1984representational,hubbard2005representational}) and inward during curved motion \cite{freyd1994spiral,hubbard1996centripetal}. These distortions may contribute to expectations of continued curvature.
+
+However, responses strongly depend on task format. The same physical problem can be solved accurately through action yet misjudged in drawings or verbal answers \cite{krist1993action}, and physical intuitions appear to differ between tasks rather than between physical domains \cite{smith2018tasks}. Tasks closer to action and purely theoretical tasks may therefore draw on different processes \cite{krist1993action,smith2018tasks}. Separately, physical inference engages fronto-parietal regions that overlap with those involved in action planning \cite{fischer2016neuroanatomy}, linking intuitive physics to the preparation of action. These findings caution against attributing every curved answer to a single theory of impetus, or against treating the candidate explanations as mutually exclusive.
+
+The question has gained new relevance with the rise of world models. Intuitive physics, the ability to predict and understand physical events without relying on formal physical laws, has been proposed as a core component of human intelligence and a key step toward artificial general intelligence \cite{lecun2022path}. Video generation models learn to generate plausible visual sequences and have been investigated as potential models of physical dynamics \cite{garrido2025intuitive}. Yet they are usually scored as right or wrong against physical ground truth \cite{bordes2025intphys2,kang2024howfar,motamed2025physics,bear2021physion}, not compared with the specific errors humans make.
+
+Comparing error patterns rather than accuracy alone gives a sharper test of what physical knowledge these models acquire, and how human-like it is \cite{li2026humanlevel,binz2023gpt3,hagendorff2023machine,schulzebuschoff2025visual}. It may also shed some light on the origins of the human error. Video-generation models learn from visual data, and can predict motion without explicitly expressing physical knowledge. If they reproduce the curvilinear impetus error, this would support the hypothesis that learned expectations about motion can contribute to the bias, without necessarily implying that humans and AI share the same internal representations or learning mechanisms.
+
+Video-generation models learn statistical regularities in how visual scenes evolve. Inside a tube that motion is curved, and a model that extrapolates recent motion without accounting for the removal of the physical constraint may keep the ball turning after release. This hypothesis makes three predictions. First, the error should grow with the curvature of the ball's path at the exit (90° \textless{} 180° \textless{} 270° arcs, with the spiral close to the 270° arc). Second, a straight section before the exit, which makes the last observed motion straight while the curved tube stays in view, should reduce it. Third, if the error primarily arises from visual motion extrapolation, it should persist despite small variations in the textual prompt.
+
+We tested these predictions on LTX-Video 2B and 13B, which generate continuations of a video clip showing the ball's motion. Both deviated toward the bend far more often after curved tubes than they deviated in either direction after a straight control (Section 4.1; for 13B, clearly only in the larger follow-up samples). Ball speed, mirrored, rotated and height-matched scenes and a change of prompt altered how often the models deviated but not the direction of the effect, which supported the third prediction and justified pooling the samples (Section 4.2). In the pooled data the error grew with exit curvature (Section 4.3), a straight section before the exit substantially reduced it (Section 4.4), and some paths kept turning through nearly a full circle (Section 4.5); most deviations involved continued turning after release (Section 4.6). Other video generators, a latent predictive model and vision--language models produced inconclusive results under the experimental conditions tested; they are summarised in Section 4.8 and reported in Appendix C.
+
+We used LTX-Video because it can be conditioned on several input frames, so it sees the ball\textquotesingle s motion inside the tube, whereas most generators start from a single still frame. Its weights are open, and it is available in two sizes (2B and 13B) from the same model family, jointly trained for text-to-video and image-to-video generation on visual and textual data. Curved tubes produced a strong directional preference toward the preceding bend. Straight-tube outputs, particularly for 13B, also sometimes deviated from the tangent, but these deviations occurred in both directions. The curved-tube effect therefore concerns the direction of the error as well as its frequency.
+
+\hypertarget{human-reference-data}{%
+\section{Human reference data}\label{human-reference-data}}
+
+Historical results give the direction and approximate frequency of the human error (Table~\ref{tab:1}). The original drawing study reported responses for C-shaped and spiral tubes \cite{mccloskey1980curvilinear}. A later study used animated stimuli and a six-option response \cite{mccloskey1983naive}. In the first, about 50 university students (15 without physics courses, 22 with high-school and 10 with college physics) each drew on paper, once per tube, the path of a ball leaving the tube; in the second, 72 students saw a spiral tube from above on a computer screen, half of them after watching six animated exit paths, and each chose one of six paths. These are not matched human controls: the stimuli, instructions, response options and scoring differ.
+
+A video generator sees the motion before the exit and continues it, so the closest human task is prediction: seeing the same motion before the exit and predicting the unseen continuation. This differs both from drawing a path on a static diagram and from recognition, in which observers judge whether a complete animated trajectory looks natural. People are more accurate in recognition: observers who drew curved paths on paper usually judged a straight path as natural once they saw the motion animated \cite{kaiser1985judgments}. Curved-path errors were more frequent in school-aged children than in preschoolers, kindergartners or college students \cite{kaiser1986development}.
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2644}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3672}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1286}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2397}}@{}}
+\caption{Human data.}\label{tab:1}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Study
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Response
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tube
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Curved responses
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+McCloskey et al.~\cite{mccloskey1980curvilinear} & drawing & C-shaped & 33\% \\
+McCloskey et al.~\cite{mccloskey1980curvilinear} & drawing & spiral & 51\% \\
+McCloskey \& Kohl \cite{mccloskey1983naive} & six choices, with or without a prior animation & spiral & 26\% \\
+\end{longtable}
+}
+
+\hypertarget{methods}{%
+\section{Methods}\label{methods}}
+
+\hypertarget{terms.}{%
+\paragraph*{Terms.}\label{terms.}}
+
+An output \emph{deviates toward the bend} when its path after the tube mouth heads more than 5° toward the side to which the tube was bending (the original score, Section~3.2). We keep this name, rather than ``keeps curving'', because the score measures direction, not curvature. A path \emph{turns toward the bend} when its early--late heading change (Section 3.2) is at least 10° toward that side (the geometric measure). The \emph{tangent} is the physically correct continuation; the \emph{curved reference path} is a rendered alternative that continues the tube's curvature; the \emph{straight control} is the straight tube. A straight tube has no bend, so a straight-tube output counts as deviating when it heads more than 5° to either side; all straight-tube counts and rates below are deviations in either direction.
+
+\hypertarget{stimuli-and-input-protocols}{%
+\subsection{Stimuli and input protocols}\label{stimuli-and-input-protocols}}
+
+Thirty Blender-rendered scenes combined five tube shapes (straight, 90°, 180° and 270° circular arcs, and a 1.1-turn spiral), two speeds (120 and 200~px/s in the generator's 2D scene coordinates), and three spatial layouts, which varied tube position and orientation in the image (Figure~\ref{fig:1}). Each shape was tested in all six layout-by-speed combinations, so items form six matched blocks. Videos were 768\(\times\)512 pixels at 24~frames/s; scene speeds are not projected screen speeds. The exit tangent was horizontal. Layouts 1 and 3 bent downward in the image; layout 2 bent upward and had its opening lower in the image. The horizontal surface excludes gravitational acceleration along the surface. Every tube was 300 px long in scene coordinates, so the 90°, 180° and 270° arcs have radii of 191, 95 and 64 px. We define the local exit curvature as the rate at which the tube's heading turns per unit length at the mouth; with this fixed-length construction it is 30°, 60° and 90° per 100 px for the three arcs. The spiral's radius grows linearly with angle; scaled to the same length, it exits at its outer end with a radius of about 70 px, or about 81° per 100 px, close to the 270° arc.
+
+The input ends while the whole ball remains inside the tube, three frames before the ball reaches the mouth at 120~px/s and two at 200~px/s, so no model saw motion after release. A separately rendered curved alternative trajectory (the curved reference path) continues the tube's curvature; for the straight tube, a gentle reference bend defines the positive scoring side. The physically correct reference follows the exit tangent. These reference futures were not shown to the video generators. The follow-up scene sets (mirrored, height-matched, rotated and straight-end-section scenes; Sections~4.2 and 4.4) were rendered and scored in the same way.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{media/image1.png}
+\caption{The five tube shapes, shown on the last input frame (one layout at 120~px/s). White dots: ball path inside the tube. Solid green: tangent continuation. Dashed pink: curved reference path. The curved reference path is a diagnostic alternative, not a model of a human response.}\label{fig:1}
+\end{figure}
+LTX-Video 2B (LTX-Video-0.9.5) and 13B (LTX-Video-0.9.7-dev) \cite{hacohen2024ltx} received 33 context frames (1.4~s) and produced 81 frames at 24~frames/s: 33 conditioning frames plus 48 new frames (2.0~s). Both used 40 denoising steps and guidance 3; there were six samples per item for 2B (180 attempts) and three for 13B (90 attempts) in the main runs. Their prompt supplied the geometry-derived exit direction and called every tube curved, including the straight control, so the text contradicted the image on straight-control items. For 2B, the pooled original scene set used from Section 4.2 onward does not contain the October main-run clips: it starts from a rerun of seeds 0--2 on different hardware, whose outputs differ from the October ones, plus three new seeds. This is why the main-run count \hl{(75/112 valid curved-tube outputs) and the pooled count on the same 24 curved scenes (73/119)} differ, although both come from 144 attempts. Every generation run, with its checkpoint, hardware, attempts and the analyses that use it, is listed in Appendix A (Table 5). Models that did not give a usable test, and their generation protocols, are described in Appendix~C. Every input variation is listed in Appendix~A (Table~\ref{tab:6}).
+
+\hypertarget{trajectory-scoring-and-eligibility}{%
+\subsection{Trajectory scoring and eligibility}\label{trajectory-scoring-and-eligibility}}
+
+A colour \hl{tracker, which accepts red, orange and yellow pixels because the ball is striped,} followed the ball from its last input position by searching near the position predicted from its previous velocity. Coordinates were transformed to an exit frame, with \(+ x\) along the tangent and \(+ y\) toward the curved reference path. The original score retains points with \(x \geq 0\) and measures the angle of a straight line joining the first retained point to the last point beyond half the maximum forward travel; this line is the trajectory chord. Angles above \(+ 5\)° are toward the bend, below \(- 5\)° opposite side, and otherwise tangent-aligned. This score measures the overall direction, not curvature: a straight path at the wrong angle can be counted as an error. Rendered reference checks placed tangent continuations within \(\pm 0.2\)° and curved reference paths between 12° and 58°.
+
+\hl{Automated filters flag insufficient retained points (fewer than four; lost), a stopped ball (smoothed speed below 0.2 of the input speed for six consecutive frames while the ball is on screen; stop), a turn-around or sharp turn (two successive two-frame displacements of the moving ball differ in direction by more than 75°, the first being its last velocity in the input, away from the frame edges; reverse), degraded tracking or appearance, or a changed scene. Every flag that triggers is recorded, with no order of priority, and an attempt with any flag is invalid (Table~\ref{tab:8}); a smooth loop is not flagged. Quality thresholds concern ball area (40--250\% of the ball in the last input frame)} and missing detections (more than one quarter of on-screen frames); scene checks flag a changed tube (more than half a ball area of changed pixels outside the ball region) and duplicate balls (in at least five frames). Valid denotes automated eligibility: it means that these filters passed, not that the motion is physically correct. Appendix~A gives all exclusion counts.
+
+To distinguish continued turning from an incorrect exit direction, we divided each retained trajectory (positions in the forward half-plane beyond the tube mouth) into 20 segments of equal length along the path. We measured the mean heading near the beginning (first four segments; the early trajectory heading) and end (last four segments) of each retained trajectory. Their difference, termed early--late heading change, indicates whether the path changes direction after release. It is distinct from the instantaneous release angle and from total accumulated turning; angles were unwrapped to avoid artificial jumps at ±180°. Trajectories that turned through nearly a full circle were counted with a separate measure (Section 4.5). Removing points behind the mouth or missing detections may artificially connect separate parts of a trajectory, so the measure was validated on synthetic tracks of known geometry (Section~4.6).
+
+\hypertarget{statistical-analysis}{%
+\subsection{Statistical analysis}\label{statistical-analysis}}
+
+We used individual scenes (items), rather than generated videos, as the statistical unit. A scene was classified as an event when more than half of its valid videos deviated toward the bend (for the straight tube, in either direction). Ties were non-events \hl{(two curved items} each for LTX 2B and 13B); scenes with no valid videos were omitted (one 13B straight item). One-sided Fisher exact tests compared the proportion of event scenes after curved and straight tubes for each generator. These tests describe the scenes studied, not new layouts. Video-level rates were summarised descriptively. For the follow-up comparisons, which pool several samples per scene, uncertainty was estimated by resampling whole scenes (cluster bootstrap, 10,000 resamples within each group), so that the samples of a scene stay together; we report the difference between output-weighted rates in percentage points with its 95\% percentile interval. The prompt comparison reused the same seeds under both prompts and was therefore tested on paired outputs (exact McNemar test).
+
+For each complete layout-by-speed block, we subtracted the straight-tube event rate from the average of the four curved-tube rates, then averaged these differences equally across blocks; its exact test enumerates all \(5^{6}\) ways of choosing which item in each block is the straight one. To test sensitivity to exclusions, we assigned every invalid curved-tube video as a non-event and every invalid straight-tube video as an event, then repeated the item-level analysis. This worst-case assignment gives bounds, not confidence intervals; some failures have no meaningful direction. Additional checks varied the angular threshold and scene filters, resampled scenes (Appendix~A), compared curvature orientations (layout \hl{handedness); this check was added after inspecting the outputs and is} exploratory. A curvature trend test, also added after the main analysis, used the item-level Spearman correlation between the local exit curvature (Section 3.1) and the share of deviating outputs, computed over the scene sets that contain all four curved shapes (original, mirrored and rotated scenes) and, as a check, over all scene sets, with a one-sided permutation test that shuffles shape within blocks of scenes sharing a set, layout and speed.
+
+\hypertarget{results}{%
+\section{Results}\label{results}}
+
+\hypertarget{ltx-continuations-frequently-deviate-toward-the-bend}{%
+\subsection{LTX continuations frequently deviate toward the bend}\label{ltx-continuations-frequently-deviate-toward-the-bend}}
+
+LTX-Video 2B deviated toward the bend in \hl{75/112 valid curved-tube samples (67\%) and deviated in either direction in 0/20 straight-control samples (0\%;} Table~\ref{tab:2}). At the item level the contrast was 17/24 curved items against 0/6 straight items (one-sided Fisher \(p = .003\)). The other \hl{37 valid curved-tube outputs comprised 23 tangent-aligned and 14 opposite-side samples. Event rates ranged from 62\% on the 90° arc to 76\% on the 270° arc, and were 60\% at 120~px/s and 75\% at 200~px/s.}
+
+LTX-Video 13B deviated toward the bend in \hl{56/63 valid curved-tube samples (89\%) and deviated in either direction in 5/8 straight-control samples (62\%; 3 toward the reference-path side, 2} away); at the item level the contrast was 20/24 against 3/5 (\(p = .27\)), which is not significant with only five valid straight items. Its median chord angles were 70° on the 270° arc and \hl{68° on the spiral, against 11--28°} for the 2B model, and several samples wrapped around a full circle (Figure~\ref{fig:2}; Section~4.5). Although the 13B curved-tube rate was higher, so was its straight-control rate: the curved-minus-straight differences were \hl{67 and 26} points. Checkpoint, parameter count, number of samples, numerical precision and hardware changed together, so these data do not support a scaling claim.
+
+The contrast held within matched blocks. In every one of the six layout-by-speed blocks, the LTX 2B curved items had a higher event rate than the straight item (block contrasts \hl{\(+ 0.17\) to \(+ 0.94\); mean \(+ 0.69\); exact within-block \(p = .0002\))}. For LTX 13B, five blocks had a valid straight item; \hl{two showed a positive contrast, two none and one a negative contrast (mean \(+ 0.30\); \(p = .064\))}.
+
+The 13B straight control of the main run is small: with three samples per scene, only \hl{eight} straight outputs were valid. On a straight tube the side called ``toward the bend'' is set by the curved reference path and is arbitrary, so deviations in either direction are counted. The larger follow-up set (12 samples per straight scene, or 15 for the original scenes, in the original, mirrored and rotated layouts; Section~4.2) gives a firmer estimate: LTX 13B deviated in \hl{43 of 96 valid straight outputs (45\%), 18 of them toward the reference-path side and 25 away from it, while its curved-tube outputs deviated toward the bend in 332 of 368 (90\%). LTX 2B deviated in only 6 of 130 straight outputs (5\%). With 15 samples per original straight scene, 18 of 44 valid 13B straight outputs (41\%) deviated, and the item-level contrast on the original scenes was 22/24 curved against 1/6 straight event items (p = .0008).} For 13B, then, the straight control shows a model that often drifts off a straight path in either direction, and the curved tubes show that drift turned consistently toward the bend.
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.2491}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1286}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0908}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0908}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0908}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1034}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.2464}}@{}}
+\caption{Both LTX checkpoints deviate toward the bend more often after curved tubes than they deviate after the straight control. Cells: outputs deviating toward the bend (straight: in either direction) / valid outputs; six items per shape. Item comparison: event items, curved vs.~straight, one-sided Fisher exact test. Seeds are not additional stimuli. Main run only: 6 samples per scene for 2B and 3 for 13B; the 13B straight control from 15 samples per scene is in Table~\ref{tab:3}.}\label{tab:2}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model (samples per item)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+straight
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+90°
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+180°
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+270°
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+spiral
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Item comparison
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+LTX-Video 2B (6) & \hl{0/20} & \hl{18/29} & \hl{19/28} & \hl{19/25} & \hl{19/30} & 17/24 vs.~0/6, \(p = .003\) \\
+LTX-Video 13B (3) & \hl{5/8} & \hl{11/15} & \hl{15/18} & 16/16 & \hl{14/14} & 20/24 vs.~3/5, \(p = .27\) \\
+\end{longtable}
+}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{media/image2.png}
+\caption{Every valid LTX path on the 30 original scenes (all samples pooled: 6 per curved scene and 12 per straight scene, 15 for LTX 13B), in exit-aligned coordinates: the mouth is at the origin, the true path runs along the green line, and positive values are toward the side the tube bent (for the straight tube, the side the curved reference path bends). Straight column: outputs deviating in either direction. Colours: the chord score. Dashed: the curved reference path at one layout.}\label{fig:2}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{media/image3.png}
+\caption{Main result: share of valid LTX outputs deviating toward the bend (straight tube: in either direction), by tube shape (main runs). Bars: 95\% intervals from resampling whole items (seeds of an item stay together); an interval collapses to a point when all items agree. Invalid outputs among all attempts are shown in Appendix Figure~\ref{fig:6}.}\label{fig:3}
+\end{figure}
+\hypertarget{effects-of-speed-image-direction-and-prompt-wording}{%
+\subsection{Effects of speed, image direction and prompt wording}\label{effects-of-speed-image-direction-and-prompt-wording}}
+
+After the main runs, further LTX generations tested explanations of the error under the same protocol (33 input frames, prompt naming the exit direction, tracker and scene check). They were added after the main analysis and are reported as such. Where new samples were drawn for scenes already run, they used new seeds, except that the 2B original scenes were rerun with seeds 0--2 on new hardware (Section 3.1); no output repeats an earlier one; all counts below pool the samples of each scene set. This section takes each input parameter in turn and asks whether it removes or reverses the effect; if none does, the samples can be pooled for the tests of the first two predictions and for the analysis of near-full turns (Sections~4.3--4.5).
+
+\hypertarget{speed.}{%
+\subsubsection{Speed}\label{speed.}}
+
+Every scene was run with the ball at 120 and at 200~px/s. Pooling the original, mirrored, height-matched and rotated scenes, LTX 13B deviated toward the bend in \hl{245/263 valid curved-tube outputs at 120~px/s (93\%) and 204/231 at 200~px/s (88\%; scene-level bootstrap difference −5 points {[}−11, +1{]})}. LTX 2B depended strongly on speed: \hl{112/244 (46\%) at 120~px/s against 144/204 (71\%) at 200~px/s (+25 points {[}+12, +37{]})}, and the faster ball gave the higher rate in every scene set. At 120~px/s the 2B paths barely turned (median early--late heading change about \hl{10°} on the 270° arc and the spiral). Straight-tube deviations in either direction were \hl{less frequent at the faster speed for 13B (29/57 and 14/39) and rare for 2B (3/73 and 3/57).} Speed therefore changes the size of the 2B effect but not its direction, and since both speeds were run on every scene, pooling over speed gives a balanced average.
+
+\hypertarget{more-samples-mirrored-and-rotated-layouts.}{%
+\subsubsection{More samples, mirrored and rotated layouts}\label{more-samples-mirrored-and-rotated-layouts.}}
+
+In the original layouts, two of the three tubes bend down the image and one bends up, and the 2B effect was confined to the two that bend down (Appendix~A, Table~\ref{tab:7}). Three further sets addressed the handedness of the layouts and the small number of straight-control outputs. (i) Every one of the 30 scenes was mirrored top-to-bottom, so that layouts 1 and 3 bend up and exit low and layout 2 bends down and exits high. (ii) Both checkpoints received three new samples on every original, mirrored and height-matched scene, and six more on each straight control, giving \hl{29--55} valid straight-control outputs per checkpoint and layout family (Table~\ref{tab:3}). (iii) Both checkpoints also received 60 rotated scenes, in which the ball leaves heading left or 15° above or below the horizontal, each tube bending either way (three samples per checkpoint). The curved-versus-straight contrast held in every family for both checkpoints (Table~\ref{tab:3}; all one-sided Fisher \(p < .001\) at the output level).
+
+The mirror resolved the handedness question. In LTX 2B the asymmetry followed the image, not the layout: tubes bending down the image were followed in \hl{58/75 (original) and 30/34 (mirrored) valid outputs, tubes bending up in 15/44 and 30/82. The rotated scenes showed the same pattern (bending down 42/54, bending up 21/53).} LTX 13B showed the opposite bias: it followed upward bends almost always \hl{(42/43, 87/89) and downward bends less often (64/78, 35/41), and 34 of its 36 deviating straight-control outputs went up the image. Its rotated scenes showed the same, weaker asymmetry (bending up 59/63, bending down 45/54), and 6 of its 7} deviating straight-control outputs there went up. Both models therefore carry a bias in image coordinates, in opposite directions (down-minus-up difference in following the bend, with 95\% scene-level intervals: \hl{+46 points {[}+36, +56{]} for 2B and −13 {[}−18, −7{]}} for 13B). Neither bias explains the effect away. Against its own bias, 2B followed upward bends in \hl{84 of 237 valid outputs across all families, while only 2 of its 130 valid straight-control outputs deviated upward; 13B followed downward bends in 199 of 236, while 3 of its 96 straight-control outputs deviated downward (differences +34 points {[}+26, +43{]} and +81 {[}+75, +87{]}}, 95\% scene-level intervals).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{media/image4.png}
+\caption{Layout split. Share of valid outputs deviating toward the bend when the tube bends down (red) or up (blue) the image, in the original, mirrored, height-matched and rotated scenes. Dashed lines: deviations in either direction after the straight tube in the same set. 2B follows downward bends more often and 13B upward ones, in every set; both follow bends in either direction far more often than they deviate after a straight tube. 95\% Wilson intervals over outputs; labels: deviating / valid.}\label{fig:4}
+\end{figure}
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1499}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1286}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.2094}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1877}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1744}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1500}}@{}}
+\caption{Pooled follow-up samples: valid outputs deviating toward the bend (straight: in either direction; excluded attempts in parentheses). Original and mirrored: 30 scenes each, 6 samples per curved scene and 12 per straight scene (15 for LTX 13B on the original scenes); prompt ``a curved metal tube''. Rotated: 60 scenes, 3 samples. ``Down'' and ``up'': curved tubes whose bend points down or up the image.}\label{tab:3}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Scenes
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Curved
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Straight
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Bend down
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Bend up
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+LTX 13B & original & \hl{106/121 (23)} & \hl{18/44 (46)} & \hl{64/78} & \hl{42/43} \\
+& mirrored & \hl{122/130 (14)} & \hl{18/29 (43)} & \hl{35/41} & \hl{87/89} \\
+& rotated & \hl{104/117 (27)} & \hl{7/23 (13)} & \hl{45/54} & \hl{59/63} \\
+LTX 2B & original & \hl{73/119 (25)} & \hl{2/55 (17)} & \hl{58/75} & \hl{15/44} \\
+& mirrored & \hl{60/116 (28)} & \hl{0/49 (23)} & \hl{30/34} & \hl{30/82} \\
+& rotated & \hl{63/107 (37)} & \hl{4/26 (10)} & \hl{42/54} & \hl{21/53} \\
+\end{longtable}
+}
+
+\hypertarget{exit-height.}{%
+\subsubsection{Exit height}\label{exit-height.}}
+
+In the original layouts, the tubes that bend down the image also exit high in it. Twenty-four new items placed every exit at mid height and drew each 270° arc and spiral layout bending down or up (two speeds). With six samples per item, LTX 13B deviated toward the bend in both directions \hl{(55/63 down, 62/63 up; with ``a metal tube'', 26/29 and 29/30} from three samples). LTX 2B did so when the tube bent down \hl{(42/48) but much less when it bent up (18/58; difference +56 points {[}+38, +72{]}}, 95\% scene-level interval). The 2B asymmetry (above) therefore follows the direction of the bend in the image, not the exit position.
+
+\hypertarget{prompt.}{%
+\subsubsection{Prompt}\label{prompt.}}
+
+Replacing ``a curved metal tube'' with ``a metal tube'', with the same seeds, left the rates unchanged. LTX 13B deviated in \hl{56/63 valid curved-tube outputs and 2/7 straight-control outputs (original prompt: 56/63 and 5/8).} For LTX 2B, rerun with both prompts on one A100, the counts were \hl{37/59 and 0/11 with the new prompt and 41/61} and 0/11 with the original. Paired by item and seed, the two prompts gave the same label in all 62 13B curved-tube pairs that were valid under both, and in \hl{53 of 57 such 2B pairs; no 13B pair and four 2B pairs changed between an event and a non-event, three losing the event with the new prompt and one gaining it (exact McNemar test, p=.63).} Paired outputs (same item and seed) differed by a median of 0.8~px (13B) and 1.0~px (2B) along the tracked path, against 55~px between two seeds of one item under one prompt. The word ``curved'' therefore has almost no effect on these continuations. As the third prediction requires, the error persists when the wording of the prompt changes. Because the outputs of the two prompts are near-copies of each other, those with ``a metal tube'' are not added to the pooled counts below.
+
+\hypertarget{pooled-data.}{%
+\subsubsection{Pooled data}\label{pooled-data.}}
+
+None of these parameters removed or reversed the effect. Speed changed the 2B rate, and image direction modulated both checkpoints in opposite ways, but in every scene set and at both speeds the curved tubes were followed far more often than the straight tube deviated (Table~\ref{tab:3}). Across scene sets the curved-tube rate of 13B was \hl{88\% (original), 94\% (mirrored) and 89\% (rotated), and that of 2B 61\%, 52\% and 59\% (height-matched scenes, which contain only 270° arcs and spirals: 93\% and 57\%; χ² across the four sets, p = .25 for 13B and p = .49} for 2B). We therefore pool the original, mirrored, height-matched and rotated scenes, at both speeds and with the original prompt, for Sections~4.3 and 4.5: \hl{449/494 valid curved-tube outputs (91\%) against 43/96 straight-tube outputs deviating in either direction (45\%) for 13B, and 256/448 (57\%) against 6/130 (5\%)} for 2B. The straight-end-section scenes (Section~4.4) are kept apart because they change the tube itself. A pooled rate is the share of all valid outputs in this mix of scenes, sets, speeds and image directions that deviated toward the bend: it weights each scene by its number of valid outputs and averages over the two checkpoints' opposite image-direction biases, so it describes these scenes rather than a population of scenes. With whole scenes resampled, the pooled curved-minus-straight difference was \hl{+46 points {[}+36, +58{]} for 13B and +53 {[}+45, +60{]} for 2B; weighting scenes equally instead gave .88 against .42 and .59 against .08.}
+
+\hypertarget{the-error-grows-with-the-curvature-of-the-path-at-the-exit-first-prediction}{%
+\subsection{The error grows with the curvature of the path at the exit (first prediction)}\label{the-error-grows-with-the-curvature-of-the-path-at-the-exit-first-prediction}}
+
+In the three scene sets that contain all four curved shapes (original, mirrored and rotated scenes), the share of valid outputs deviating toward the bend rose with the local exit curvature (Section 3.1). For 13B it was \hl{77\% on the 90° arc (64/83), 90\% on the 180° arc (87/97), 95\% on the spiral (79/83) and 97\% on the 270° arc (102/105); for 2B it was 54\%, 49\%, 58\% and 69\% (49/91, 41/84, 49/84 and 57/83).} The item-level correlation between exit curvature and the share of deviating outputs was \hl{ρ=0.41 for 13B and ρ=0.22 for 2B (one-sided permutation tests within blocks, p\textless.001 and p=.003); adding the height-matched scenes, which contain only 270° arcs and spirals, gave ρ=0.39} and 0.21. The trend predicted by motion extrapolation is clear for 13B; for 2B it is moderate and not monotonic between the 90° and 180° arcs.
+
+Pairwise, with whole scenes resampled, the 13B rate rose from the 90° to the 180° arc \hl{(+13 points {[}+0, +26{]}) and from the 180° to the 270° arc (+7 {[}+1, +15{]}). The spiral (95\%)} fell between the 180° and 270° arcs and did not differ reliably from the 270° arc in these sets \hl{(−2 {[}−8, +3{]}); with the height-matched scenes included it was lower than the 270° arc (−6 {[}−12, −1{]}). Counting as deviations the 10 spiral near-full turns that the score did not count (Section 4.5) would raise the spiral rate over all sets only from 92\% to 93\% (141/151). Within each scene set, the 90° arc had the lowest 13B rate and the 270° arc or the spiral the} highest. For 2B the prediction holds only in part: the 90° and 180° arcs did not differ \hl{(−5 points {[}−24, +14{]}), the 270° arc had the highest rate (against the 180° arc, +20 {[}+0, +39{]})}, the spiral fell between, and in the original scenes the 90° arc had the highest rate of all. The first prediction is therefore supported for 13B, with the spiral between the 180° and 270° arcs rather than level with the 270° arc, and only moderately for 2B.
+
+\hypertarget{a-straight-end-section-reduces-the-error-second-prediction}{%
+\subsection{A straight end section reduces the error (second prediction)}\label{a-straight-end-section-reduces-the-error-second-prediction}}
+
+To separate the ball's recent motion from the tube's overall shape, 40 further items kept the 270° arc and added \(L = 0\), 28, 56, 112 or 168~px of straight tube before the mouth (0 to 6 ball widths), with every exit at mid height, both bend directions and both speeds, and the prompt ``a metal tube''. The whole arc stays visible in every input frame, but as \(L\) grows the ball's last motion before release is straight. With six samples per item, deviations toward the arc's bend became rarer with \(L\) in both models (Table~\ref{tab:4}, Figure~\ref{fig:5}): the item-level correlation between \(L\) and the share of deviating outputs was \hl{\(\rho = - 0.65\) for 13B and \(- 0.42\)} for 2B (one-sided permutation tests with \(L\) shuffled within speed-by-bend blocks, both \(p < .0001\)). At \(L = 168\)~px and 120~px/s, only the first two of the 33 input frames still show the ball at the very end of the arc (about 7 px of arc motion and 6° of turning, 0.06 s), and the other 31 show straight motion; there \hl{3 of 16 valid 13B outputs and 0 of 18 2B outputs deviated, and 13} and 18 went straight. At the same \(L\) and 200~px/s, about 115 px of arc motion (14 frames, 0.6 s) is still in the input, and \hl{3/10 and 2/13} deviated. Extending the straight section before release substantially reduced deviations toward the preceding bend. This supports the hypothesis that recent motion contributes to the error, although it does not establish that recent-motion extrapolation is its only cause. LTX 13B excluded \hl{66 of 240 attempts here, mostly reversals and most often at \(L = 112\)~px (28/48)}, so its rate at that length is imprecise.
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1421}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1645}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1733}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1733}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1733}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1735}}@{}}
+\caption{Straight end section: valid outputs deviating toward the arc's bend, by length \(L\) of straight tube before the mouth (8 items \(\times\) 6 samples per length; prompt ``a metal tube''). Excluded attempts in parentheses.}\label{tab:4}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\(L\) (px)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+0
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+28
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+56
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+112
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+168
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+LTX 13B & \hl{41/43 (5)} & \hl{48/48 (0)} & \hl{36/37 (11)} & \hl{12/20 (28)} & \hl{6/26 (22)} \\
+LTX 2B & \hl{20/31 (17)} & \hl{22/30 (18)} & \hl{25/30 (18)} & \hl{9/25 (23)} & \hl{2/31 (17)} \\
+\end{longtable}
+}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{media/image5.png}
+\caption{Straight end section. Every LTX path after release, aligned so that the mouth is at the origin and the true path runs along the green line; positive values are toward the side the arc turned. Columns: length of straight tube before the mouth. Dashed: the curved reference path, which keeps the arc's curvature. Labels after the tracker and the scene check.}\label{fig:5}
+\end{figure}
+\hypertarget{near-full-turn-trajectories-continued-circular-motion}{%
+\subsection{Near-full-turn trajectories: continued circular motion}\label{near-full-turn-trajectories-continued-circular-motion}}
+
+The most extreme form of the error is a near-full-turn trajectory: the ball leaves the mouth and keeps turning in the direction of the bend until it heads back toward its release point (Figure~\ref{fig:2}, 270° arc and spiral; Figure~\ref{fig:5}, short straight sections). To count these trajectories, we summed the change of direction along every tracked path after the exit (steps of 10~px; reversals ignored) and counted paths with at least 330° of post-release turning. A spatial check confirmed that most of them came back near their start: after at least 270° of turning, \hl{90 of the 101 13B paths and 33 of the 48} 2B paths counted below passed within 40 px (about 1.4 ball widths) of their first tracked point, with no tracking gap longer than three frames and no jump between detections larger than 40 px. In the pooled scenes, LTX 13B produced a near-full turn in \hl{101 of 576 curved-tube attempts (18\%): 55} of 180 on the 270° arc, 45 of 180 on the spiral, 1 of 108 on the 180° arc and none on the 90° arc. LTX 2B did so in \hl{48 of 576 (8\%; 17, 30,} 1 and 0). Neither checkpoint did so after a straight tube (0 of 198 and 0 of 180 attempts). All came from a ball at 200 px/s; at 120 px/s the ball does not travel far enough in the generated clip to turn a full circle, but \hl{65 of 90 13B paths on the 270° arc and 55} of 90 on the spiral had already turned through more than half a circle. At 200~px/s, \hl{three fifths of the 13B attempts on the 270° arc (55/90)} ended in a near-full turn.
+
+Near-full turns follow the same rules as the error itself. They were most frequent on the tubes with the tightest exit curvature, more frequent in 13B than in 2B, and they became rare when a straight section preceded the exit (13B: 14, \hl{16, 5, 1 and 0 of 48 attempts at L = 0, 28, 56, 112 and 168~px; 2B: 7, 6, 1, 0 and 0). The single 13B case at L = 112 px failed the spatial check, as did all six cases at L = 56 px (five 13B, one 2B). The chord score also undercounts them: 10 of the 101 13B near-full turns were excluded (7 by the reverse flag)} and 3 more were scored as tangent-aligned, because the path ends near the tangent line.
+
+A near-full turn is what a continuation of constant curvature produces when nothing stops it. It suggests that the models have learned that an object moving on a circle tends to keep circling, a regularity common in video (wheels, balls running round bowls and tracks, orbiting objects), and extend it beyond the tube that caused it. We cannot inspect the training data, so this is an inference from the outputs, not a demonstration. Some generated trajectories continued turning far beyond the curved responses described in the human studies reviewed here \cite{mccloskey1980curvilinear,mccloskey1983naive,mccloskey1983theories}. Whether people produce comparable trajectories when shown the same scenes and asked to predict the same duration remains untested.
+
+\hypertarget{the-scored-deviations-are-mostly-turning-after-release}{%
+\subsection{The scored deviations are mostly turning after release}\label{the-scored-deviations-are-mostly-turning-after-release}}
+
+The chord score cannot by itself distinguish a curving path from a straight path aimed at a wrong angle. We therefore validated it on synthetic tracks of known geometry with tracker-like noise (Appendix~B, Table~\ref{tab:11}). As expected, it labelled straight paths launched 10° or 20° toward the bend as events on every draw, and it labelled loops as invalid, because a loop never travels far enough forward. The geometric measures separated these cases: median early--late heading change was \(0.1\)° for misdirected straight paths and 21--289° for curving paths, including decaying curvature and loops.
+
+Applied to the generated paths of the main runs, the geometric measures confirmed the main result. Of the \hl{75 LTX 2B outputs scored toward the bend, 70 turned toward the bend after release and 2 were straight paths aimed toward it; for LTX 13B the counts were 53 of 56} and 0 (Appendix Figure~\ref{fig:9}). The median early--late heading change of these outputs was \hl{38° for 2B and 135° for 13B, while their median early trajectory heading was only 7° and 13°} toward the bend. When the primary item test was repeated with the geometric class (turning toward the bend) as the event, the contrast was \hl{17/24 vs.~0/6 items for 2B (\(p = .003\))} and 20/24 vs.~3/5 for 13B (\(p = .27\); straight paths turning in either direction counted as events). Many curving paths did straighten: the turning in the second half of the path was smaller than in the first half for \hl{38 of 70 (2B) and 31 of 53 (13B) curving outputs. By contrast, Wan's single valid spiral event was a straight path aimed toward the bend, not a curving one.}
+
+We also compared each valid path with three explicit predictors computed only from the ball's motion before the exit: the tangent, a constant-curvature continuation of the last six positions inside the tube, and the same curvature halving every 0.5~s of travel (fixed in advance, not fitted). For LTX 13B, the constant-curvature predictor was closest for \hl{44} of 63 curved-tube paths, including all 16 on the 270° arc. For LTX 2B, the closest predictor was split (tangent \hl{54, constant curvature 34, decaying curvature 24 of 112)}.
+
+\hypertarget{exclusions-qualify-the-generator-comparisons}{%
+\subsection{Exclusions qualify the generator comparisons}\label{exclusions-qualify-the-generator-comparisons}}
+
+Both LTX runs excluded about \hl{a quarter of attempts (27\% and 21\%)}, but exclusions depended on condition (Appendix Figure~\ref{fig:6}; Table~\ref{tab:8}). LTX 2B excluded \hl{16/36 straight-control attempts (44\%) and 32/144 curved-tube attempts (22\%); LTX 13B excluded 10/18 (56\%) and 9/72 (13\%). Most 13B straight-control failures were turn-arounds or sharp turns (6) and stops (4).} The valid-output rates therefore cannot be read as unconditional physical reliability.
+
+Read as behaviour rather than as missing data, most invalid outputs are physics violations in their own right. Of the 270 LTX attempts in the main runs, \hl{23} changed the scene: the tube deformed or a second ball appeared, which breaks solidity and object permanence. \hl{Another 22 stopped and 18 turned back or turned sharply with nothing to stop or deflect them, which breaks inertia (an attempt can carry several flags).} Only one ball was lost from view. The still-conditioned models failed in the same ways more often: Cosmos-Predict2 moved the ball back into the tube, let it vanish or made it jump between positions (Appendix~C).
+
+\hl{Degenerate outputs do not explain the valid results. If the deviations toward the bend were noise left after removing failures, exclusions should be most frequent where deviations are frequent. The reverse held: exclusions were more frequent after the straight tube than after curved tubes (main runs: 2B 44\% against 22\%, two-sided Fisher \(p = .011\); 13B 56\% against 12\%, \(p < .001\); follow-up sets: 2B 29\% against 26\%, 13B 52\% against 18\%), and in the pooled 13B scenes the items with more exclusions deviated less, not more (item-level Spearman \(\rho = - 0.27\), \(p = .003\); 2B \(\rho = 0.17\), \(p = .07\)). The invalid curved-tube outputs whose direction could still be measured also went mostly toward the bend (2B: 107 toward, 22 tangent-aligned and 30 opposite; 13B: 60, 6 and 16), like the valid ones. The worst-case bounds of Appendix~A (Table~\ref{tab:9}) treat every invalid output as evidence against the effect, and Appendix~E describes the categories of invalid outputs and how they depend on speed, shape and model.}
+
+\hypertarget{other-models-gave-no-interpretable-test}{%
+\subsection{Other models gave no interpretable test}\label{other-models-gave-no-interpretable-test}}
+
+The other readouts did not pass their own controls, so we summarise them here and report them in Appendix~C. Their protocols also differ from LTX's in input, prompt, duration and sampling, so we do not compare them with LTX. Wan~2.2 \cite{wan2025wan,wan2025repo} and Cosmos-Predict2 2B, conditioned on a single still frame, produced few valid continuations \hl{(6 and 0} of 30 attempts). LTX-Video 13B, run under the same still-frame protocol with Wan's prompt, produced only 11 valid outputs from 90 attempts (68 lost the ball), so the still-frame protocol, not the model, limits that comparison. V-JEPA~2 prediction errors depended on the readout and failed calibration checks; for example, a vanishing ball was often less surprising than the true one. Qwen2.5-VL 72B always chose the straight path, likely highlighting the presence of such situations in training data, as smaller VLMs failed the straight control.
+
+\hypertarget{discussion}{%
+\section{Discussion}\label{discussion}}
+
+The clearest result is a frequent directional error in LTX-Video continuations: among valid outputs, paths deviated toward the tube's bend far more often after curved tubes than they deviated in either direction after a straight control, and most of these deviations were genuine turning after release. The direction of the error resembles the classic human curved-tube response. Its frequency, its dependence on output validity and its geometry make it a useful target for model evaluation.
+
+\hypertarget{what-the-directional-error-reveals}{%
+\subsection{What the directional error reveals}\label{what-the-directional-error-reveals}}
+
+The geometric analysis narrows the possibilities. The error grew with the curvature of the ball's path at the exit, as motion extrapolation predicts, clearly for 13B and moderately for 2B. The LTX deviations were not mainly misaimed releases: their early trajectory heading was close to the tangent and their early--late heading change large. For LTX 13B the paths most resembled a continuation of the curvature measured just before the exit, which is what persistence of recently observed motion would produce; left unchecked, that continuation turns through a full circle, and 13B often came close to doing so on the tightest tubes (Section~4.5). LTX 2B was more heterogeneous, with many paths closer to the tangent or to a decaying curve; about half of its curving paths straightened, as many human drawings do \cite{mccloskey1983theories}. The follow-up controls (Sections~4.2 and 4.4) support this reading and weaken two alternative explanations. Deviations became much rarer when a straight section made the last observed motion straight although the arc stayed in view, so attraction to the tube's visible shape is not the main driver; and removing ``curved'' from the prompt changed nothing. Both checkpoints also have a bias in image coordinates (2B toward the bottom of the frame, 13B toward the top), which modulates how often they follow a bend but does not produce the effect: each follows bends against its bias far more often than it drifts that way after a straight tube. The source of these biases is unknown. For 2B, gravity is a plausible candidate: in natural video, objects that lose support move down the image, and a prior learned from such footage could favour downward paths even on a horizontal surface, where ``down the image'' only means ``toward the camera''. The same account does not fit 13B, whose bias points up, so the two biases may not share a cause; scenes viewed from directly above, where image direction and gravity are unrelated, would test it. Other explanations remain open: uncertainty about the release point, learned scene associations, or artefacts of conditioning and decoding. The controls constrain candidate explanations without identifying the model's internal mechanism.
+
+\hl{These biases could also reflect the frequency of scenes in the training data. If the training videos show kinds of motion roughly in proportion to how often they occur, a model could favour downward paths because falling and descending objects are common in video, and the curved-tube error could itself reflect such a frequency prior rather than an expectation about curved motion. The size and specificity of the image-direction effect make this unlikely as a full explanation. For a human observer the problem is posed on a horizontal surface, where gravity plays no role in the ball's path. In LTX 2B, by contrast, image direction changed the error rate by a factor of 2.3: it followed bends down the image in 172 of 211 valid curved-tube outputs (82\%) but bends up in only 84 of 237 (35\%), a difference of 46 points, and 252 of its 351 curved-tube deviations went down the image against 99 up. Yet the same model almost never drifted after a straight tube (4 down and 2 up of 130 valid outputs), and its downward preference was largest at the slower speed (77\% against 19\% at 120~px/s; 87\% against 56\% at 200~px/s). LTX 13B, from the same family, showed no downward preference (84\% down against 97\% up; 3 of its 43 straight-tube deviations went down). A frequency prior favouring downward motion should act on the straight tube as well, and in both checkpoints alike; instead, the image-direction effect appears only when the ball was turning before release and changes sign between checkpoints. It therefore modulates the curved-tube error rather than producing it.}
+
+The findings are consistent with learned priors contributing to the error, but do not show that natural-video statistics alone are sufficient. LTX-Video is trained with text conditioning and on images as well as video \cite{hacohen2024ltx}. An experiential account concerns how a tendency is acquired, and a conceptual account concerns how it is represented; the two are not exclusive. Controlled changes to the training data or conditioning would be needed to establish a cause.
+
+\hypertarget{what-the-other-readouts-establish}{%
+\subsection{What the other readouts establish}\label{what-the-other-readouts-establish}}
+
+Wan, Cosmos, V-JEPA~2 and the VLMs each failed a prerequisite control or produced too few valid outputs (Section~4.8), and they differ from LTX in architecture, training, inputs and response format. They should not be grouped into a conclusion that world models and VLMs avoid the error, nor read as a dissociation between generating and judging. A stronger test would compare several readouts of the same checkpoint on matched inputs.
+
+\hypertarget{relating-machine-errors-to-human-behaviour}{%
+\subsection{Relating machine errors to human behaviour}\label{relating-machine-errors-to-human-behaviour}}
+
+Several LTX rates exceed the historical human rates, but this is a cross-study description, not a test. A matched human experiment should separate prediction from recognition. In a prediction task, people would see the same pre-exit clips the models receive and predict the unseen continuation over the same 2 s, by drawing it or by placing the ball at later times; in a recognition task, they would judge complete animations whose continuations follow the tangent, the curved reference path or the models' own outputs. Drawing and forced-choice versions should be run in separate or counterbalanced groups, and every response scored with the same geometric analysis (early trajectory heading, early--late heading change, curvature decay and near-full turns). Such an experiment could distinguish three outcomes. People may predict curved continuations from the same clips, which would point to a shared reliance on recent motion; they may predict curved paths only on static diagrams, which would make the error a property of the response format that video prediction does not share; or they may predict curved paths yet reject them when they see them, the dissociation between producing and recognising trajectories reported for drawings and animations \cite{kaiser1985judgments}. Work on task dependence \cite{smith2018tasks,cooke1994constructing} and representational momentum \cite{freyd1994spiral,hubbard1996centripetal} motivates these distinctions. Agreement in one binary error category is just a starting point for comparing mechanisms.
+
+Development offers a further comparison. Curved-path errors were more frequent in school-aged children than in preschoolers, kindergartners or college students, which Kaiser et al. \cite{kaiser1986development} attributed to intuitive theories of motion acquired along the way. Testing successive training checkpoints of one model would allow us to ask whether the bias increases, decreases or changes form as learning progresses.
+
+\hypertarget{conclusions}{%
+\subsection{Conclusions}\label{conclusions}}
+
+Error-specific evaluation reveals a pattern that an accuracy score would miss: two LTX-Video checkpoints keep a released ball turning toward a tube's bend, often by continuing the curvature it had in the tube, and in 13B, sometimes continuing it through nearly a full turn. The error grows with exit curvature (clearly for 13B, moderately for 2B), is substantially reduced when the last observed motion is straight, does not depend on the word ``curved'', and survives mirrored and rotated scenes, although each checkpoint carries an image-direction bias. It is sensitive to how failures are treated, and the controls constrain candidate explanations without identifying the model's internal mechanism. Two questions remain open: do people show the same geometry on the same scenes, and does a model that fails this test also fail other problems in which the simplest continuation of recent motion is wrong?
+
+\hypertarget{funding-and-acknowledgements}{%
+\section*{Funding and acknowledgements}\label{funding-and-acknowledgements}}
+
+This work received KRW 200,000 in funding from the Department of Neuroscience. I thank Professor Han Sem Sohn, my course instructor, for his guidance throughout this project.
+
+\hypertarget{use-of-ai}{%
+\section*{Use of AI}\label{use-of-ai}}
+
+AI assistants Claude and ChatGPT were used to write and debug the stimulus, generation and analysis code and to draft the text.
+
+\hypertarget{data-and-code-availability}{%
+\section*{Data and code availability}\label{data-and-code-availability}}
+
+The entire code, and all results, are available on \url{https://github.com/imerej/AI_psychophysics_curvilinearimpetus}.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\hypertarget{appendix-a.-inputs-validity-exclusions-and-robustness}{%
+\appendix
+\section{Inputs, validity, exclusions and robustness}\label{appendix-a.-inputs-validity-exclusions-and-robustness}}
+
+\hypertarget{generation-runs}{%
+\subsection*{Generation runs}\label{generation-runs}}
+
+Table 5 lists every LTX generation run and the analyses that use it. The 2B main run and the pooled 2B original set are different clips of the same scenes: the pooled set starts from a rerun of seeds 0--2 on an A100, which did not reproduce the October outputs, so the main-run count \hl{(75/112 valid curved-tube outputs from 144 attempts) and the pooled count (73/119} from 144) differ. The 13B main run is part of its pooled set.
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1844}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2393}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3450}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2313}}@{}}
+\caption{Generation runs. Every run used the protocol of Section 3.1 (33 conditioning frames, 81 output frames, 40 denoising steps, guidance 3) and the seed 7919 j + the sum of the character codes of the item name for sample index j, so runs that share an index share a seed. Prompt A calls the tube ``curved'', prompt B does not (Table 6). Dates are 2026.}\label{tab:5}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Run
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Checkpoint, precision, hardware
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Scenes × seeds (attempts)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Used in
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2B main run (October) & LTX-Video 2B (0.9.5), float16, two T4 GPUs (Kaggle) & 30 original × 6 (180) & Sections 4.1, 4.6 and 4.7; Tables 2, 7--10 and 12; Figures 3 and 6--10 \\
+13B main run (24 Nov) & LTX-Video 13B (0.9.7-dev), bfloat16, one A100 & 30 original × 3 (90) & As row 1; also seeds 0--2 of the pooled original 13B set \\
+2B rerun (30 Nov) & LTX-Video 2B (0.9.5), float16, one A100 & 30 original × seeds 0--2 (90); repeated with prompt B on 5 Dec (90) & Seeds 0--2 of the pooled original 2B set; prompt comparison (Section 4.2.4) \\
+13B prompt B (30 Nov) & LTX-Video 13B, bfloat16, one A100 & 30 original × seeds 0--2 (90) & Prompt comparison (Section 4.2.4) \\
+Follow-up runs (30 Nov--6 Dec) & Both checkpoints as in rows 2 and 3, A100s & Original: seeds 6--8, plus 9--14 on straight scenes (13B also 3--5); mirrored and height-matched: seeds 0--2 and 6--8 (mirrored straight also 9--14); straight end section: 0--2 and 6--8; rotated: 0--2 & Sections 4.2--4.5; Tables 3, 4 and 6; Figures 2, 4 and 5 \\
+\end{longtable}
+}
+
+\hypertarget{input-variations}{%
+\subsection*{Input variations}\label{input-variations}}
+
+Table~\ref{tab:6} lists every variation of the LTX input used in this paper. Four things varied: the scene (tube shape, speed, layout, bend direction, exit position and heading, and a straight section before the mouth), the prompt (with or without ``curved''; every LTX prompt named the exit direction), the model, and the generation seed. The format of the input never varied for the reported LTX results: 33 conditioning frames at 768\(\times\)512 and 24~frames/s, ending two or three frames before the mouth, 81 output frames, 40 denoising steps and guidance 3. Each attempt's seed was derived from the item and the sample index; new samples of a scene used new seeds (except the 2B rerun of seeds 0--2 on new hardware; Table 5), and the prompt comparison reused the same seeds under both prompts. Conditioning on a single still frame was tried only in the runs reported in Appendix~C.
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2359}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1034}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3442}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1535}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1629}}@{}}
+\caption{Every input variation used for the LTX results. Prompt A: ``A glossy red ball with an orange stripe rolls quickly through a curved metal tube lying on a wooden table, filmed from above by a static camera. The ball is moving towards the {[}exit direction{]} of the frame; it rolls out of the open end of the tube and keeps rolling across the table. Realistic, smooth continuous motion, static camera, the ball keeps its size, shape and colour.'' Prompt B: the same without ``curved''. Samples: per curved scene / per straight scene, pooled over runs.}\label{tab:6}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Scene set
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Scenes
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What varies
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Prompt
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Samples (13B; 2B)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Original (main runs) & 30 & 5 shapes × 2 speeds (120, 200~px/s) × 3 layouts; layouts 1 and 3 bend down the image and exit high, layout 2 bends up and exits low & A & 3; 6 \\
+Original (pooled) & 30 & as above; 2B rerun of seeds 0--2 and new seeds (Table 5) & A (and B, same seeds) & 6/15; 6/12 (B: 3; 3) \\
+Mirrored & 30 & original scenes flipped top-to-bottom: layouts 1 and 3 bend up, layout 2 bends down & A & 6/12; 6/12 \\
+Height-matched & 24 & 270° arc and spiral × 2 speeds × 6 layouts (3 bend down, 3 up), every exit at mid height & A (13B also B) & 6; 6 (B: 3) \\
+Rotated & 60 & 5 shapes × 2 speeds × 3 exit headings (left, 15° above, 15° below horizontal) × 2 bend directions & A & 3/3; 3/3 \\
+Straight end section & 40 & 270° arc followed by L=0, 28, 56, 112 or 168~px of straight tube × 2 speeds × 4 layouts (2 bend down, 2 up), exit at mid height & B & 6; 6 \\
+\end{longtable}
+}
+
+\hypertarget{layout-handedness-in-the-original-scenes}{%
+\subsection*{Layout handedness in the original scenes}\label{layout-handedness-in-the-original-scenes}}
+
+The three layouts are not counterbalanced for handedness: in layouts 1 and 3 the tube bends toward the bottom of the image, and layout 2 is their mirror image and bends toward the top. Split this way, the LTX 2B effect is confined to the two layouts that bend down (Table~\ref{tab:7}): 16/16 curved items were event items there, against 1/8 in the mirrored layout (two-sided Fisher \(p = 2 \times 10^{- 5}\)), where valid curved outputs were divided between toward the bend, tangent-aligned and opposite side \hl{(11, 17 and 12). Across all layouts, 76 of the 2B curved-tube deviations went down the image and 13} went up, whichever way the tube bent; its straight-control outputs did not drift. The two weakest 2B blocks in the within-block analysis are the layout-2 blocks \hl{(\(+ 0.17\) and \(+ 0.39\)). Weighting the two handedness groups equally lowers the 2B curved-tube rate from 67\% to 58\%.} LTX 13B followed the bend in both groups (12/16 and 8/8 curved event items), and all five of its deviating straight-control outputs went up the image; its straight-control event items fall in both groups \hl{(1/3 and 2/2).} Handedness is also confounded with exit position: layout-2 exits sit low in the frame, nearer the camera. The 2B result is therefore specific to these layouts and may reflect an image-coordinate bias. Mirrored and rotated versions of every scene (Section~4.2) confirm such a bias in both checkpoints, in opposite directions, and show that it does not account for the effect.
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1393}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2349}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1802}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2572}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1884}}@{}}
+\caption{LTX results by layout handedness (exploratory). Layouts 1 and 3 bend down the image; layout 2 is their mirror and bends up. Event items use the primary rule (straight: deviation in either direction); clips are valid curved-tube outputs.}\label{tab:7}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+& & Curved & Curved clips: toward / & Straight \\
+Model & Layouts & event items & tangent / opposite & event items \\
+LTX 2B & 1 and 3 (bend down) & 16/16 & \hl{64 / 6 / 2} & 0/4 \\
+& 2 (bend up) & 1/8 & \hl{11 / 17 / 12} & 0/2 \\
+LTX 13B & 1 and 3 (bend down) & 12/16 & \hl{34 / 3 / 4} & \hl{1/3} \\
+& 2 (bend up) & 8/8 & 22 / 0 / 0 & \hl{2/2} \\
+\end{longtable}
+}
+
+\hypertarget{exclusions-and-robustness}{%
+\subsection*{Exclusions and robustness}\label{exclusions-and-robustness}}
+
+All analyses use only saved outputs; \texttt{reanalyze.py} and \texttt{reanalyze2.py} write the full tables (\texttt{tables.md}, \texttt{tables2.md}).
+
+\hl{An earlier version of this analysis used a single ``stopped'' label for balls with less than 48~px of forward travel, applied before the other filters. Because a ball that loops or veers sideways travels little forward, that label also excluded direction-bearing outputs. It is replaced here by the stop and reverse flags (Section~3.2), so that loops and veers are scored by their direction and only balls that halt, turn back or turn sharply are excluded; every flag is recorded, so an attempt that also changed the scene or degraded is counted under each of its flags.}
+
+Under the most adverse assignment of invalid outputs, the pooled \hl{contrast stayed positive but shrank for LTX 2B, 75/144 against 16/36 (a difference of 8 points), and reversed for LTX 13B, 56/72 against 15/18 (−5} points). With the item as the unit, the same assignment turned many straight items into event items, and the \hl{13B contrast was no longer significant: 12/24 vs.~0/6 items for 2B (\(p = .031\)) and 20/24 vs.~5/6 for 13B (\(p = .70\)). The LTX effect is therefore robust among valid outputs, but for 13B} not to the worst case for exclusions. Removing the scene check changed event rates by at most \hl{6} percentage points, and the curved-tube rate stayed above the straight-control rate at every threshold from 2.5° to 30° (at 30°, \hl{63\% vs.~62\%} for 13B). Seeds of an item agreed only moderately (agreement beyond chance \hl{\(\kappa = 0.38\) for 2B and \(0.16\)} for 13B), and the item rates of the two checkpoints were uncorrelated (Spearman \hl{\(\rho = - 0.26\))}; with three layouts, this does not establish that item-specific effects are absent.
+
+\begin{table}[htbp]
+\centering\small
+\caption{\hl{Outcome of every attempt. Valid outputs by direction; invalid outputs by flag. Every flag that triggered is counted, so an invalid attempt can appear under several flags ($>$1: attempts with two or more). Scene: tube changed or second ball; stop: speed near zero; reverse: turn-around or sharp turn (Section~3.2); degraded and lost: tracking or quality failures.}}\label{tab:8}
+\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{3}{c}{Valid} & & \multicolumn{6}{c}{Invalid, by flag}\\
+\cmidrule(lr){4-6}\cmidrule(l){8-13}
+Model & Tubes & Attempts & toward & tangent & opp. & \hl{invalid} & \hl{scene} & \hl{stop} & \hl{reverse} & degraded & lost & \hl{$>$1}\\
+\midrule
+LTX 2B & curved & 144 & \hl{75} & \hl{23} & \hl{14} & \hl{32} & \hl{13} & \hl{9} & \hl{8} & \hl{4} & \hl{1} & \hl{3}\\
+ & straight & 36 & \hl{0} & \hl{20} & \hl{0} & \hl{16} & \hl{7} & \hl{6} & \hl{1} & \hl{4} & \hl{0} & \hl{2}\\
+LTX 13B & curved & 72 & \hl{56} & \hl{3} & \hl{4} & \hl{9} & \hl{2} & \hl{3} & \hl{3} & \hl{1} & \hl{0} & \hl{0}\\
+ & straight & 18 & \hl{3} & \hl{3} & \hl{2} & \hl{10} & \hl{1} & \hl{4} & \hl{6} & \hl{1} & \hl{0} & \hl{2}\\
+Wan 2.2 & curved & 24 & \hl{1} & \hl{3} & \hl{0} & \hl{20} & \hl{9} & \hl{1} & \hl{19} & \hl{0} & \hl{0} & \hl{8}\\
+ & straight & 6 & \hl{0} & \hl{2} & \hl{0} & \hl{4} & \hl{0} & \hl{0} & \hl{4} & \hl{0} & \hl{4} & \hl{4}\\
+Cosmos 2B & curved & 24 & \hl{0} & \hl{0} & \hl{0} & \hl{24} & \hl{13} & \hl{13} & \hl{23} & \hl{6} & \hl{0} & \hl{20}\\
+ & straight & 6 & \hl{0} & \hl{0} & \hl{0} & \hl{6} & \hl{3} & \hl{3} & \hl{6} & \hl{0} & \hl{0} & \hl{4}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{media/image6.png}
+\caption{Invalid outputs among all attempts in the main runs, curved tubes (filled) and straight control (open), with counts.}\label{fig:6}
+\end{figure}
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3513}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2288}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2218}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1981}}@{}}
+\caption{Exclusion sensitivity. Adverse bound: invalid curved-tube outputs counted as non-events and invalid straight-control outputs as events (deterministic bounds, not confidence intervals). Straight-control events are deviations in either direction. All-attempt ranges assign every invalid output first to the non-event and then to the event category.}\label{tab:9}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+LTX 2B
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+LTX 13B
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Wan 2.2
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Valid outputs (curved; straight) & \hl{75/112; 0/20} & \hl{56/63; 5/8} & \hl{1/4;} 0/2 \\
+No scene check & \hl{84/124; 1/25} & \hl{58/65; 5/9} & \hl{2/5;} 0/2 \\
+Adverse bound, pooled outputs & \hl{75/144; 16/36} & \hl{56/72; 15/18} & \hl{1/24;} 4/6 \\
+clip-level Fisher \(p\) (descriptive) & \hl{.26} & \hl{.80} & 1 \\
+Adverse bound, event items & 12/24; \hl{0/6, \(p = .031\)} & \hl{20/24; 5/6, \(p = .70\)} & \hl{1/24;} 4/6, \(p = 1\) \\
+All-attempt range, curved & \hl{52--74\%} & \hl{78--90\%} & \hl{4--88\%} \\
+All-attempt range, straight & \hl{0--44\%} & \hl{28--83\%} & 0--67\% \\
+\end{longtable}
+}
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1871}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1794}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2046}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2298}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1991}}@{}}
+\caption{Item-resampling summaries. Rates pool valid outputs (straight: deviations in either direction); 95\% intervals from 5,000 resamples of items within each condition; permutation test shuffles the curved/straight label across items (20,000 permutations, one-sided). This bootstrap estimates a validity-weighted rate, ignores the block structure and is unstable with few control items; Wan's straight interval {[}.00, .00{]} reflects two zero-event items, not certainty. The within-block test in Section~4.1 respects the design.}\label{tab:10}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+curved {[}95\% int.{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+straight {[}95\% int.{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+difference {[}95\% int.{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+permutation \(p\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+LTX-Video 2B & \hl{.67 {[}.53, .81{]}} & \hl{.00 {[}.00, .00{]}} & \hl{.67 {[}.53, .81{]}} & \hl{\textless.0001} \\
+LTX-Video 13B & \hl{.89 {[}.79, .97{]}} & \hl{.62 {[}.14, 1.00{]}} & \hl{.26 {[}$-$.14, .73{]}} & \hl{.039} \\
+Wan 2.2 & \hl{.25 {[}.00, .75{]}} & .00 {[}.00, .00{]} & \hl{.25 {[}.00, .75{]}} & \hl{.67} \\
+\end{longtable}
+}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{media/image7.png}
+\caption{Chord angles after the exit, one dot per output (positive = toward the bend). Filled: valid outputs; open: excluded outputs; bars: medians of valid outputs; grey band: \(\pm 5\)°. The chord angle does not by itself separate a misaimed release from continued turning (Appendix~B).}\label{fig:7}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{media/image8.png}
+\caption{Share of valid outputs deviating toward the bend (straight control: in either direction) as the threshold varies from 2.5° to 30°. Filled: curved tubes; open: straight control. Dotted line: the 5° threshold. Persistence of the contrast supports a directional effect; it leaves the curvature interpretation and within-item dependence to Appendix~B and Section~4.1.}\label{fig:8}
+\end{figure}
+\hypertarget{appendix-b.-what-the-score-measures}{%
+\section{What the score measures}\label{appendix-b.-what-the-score-measures}}
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1982}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3087}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2012}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1034}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1886}}@{}}
+\caption{Both scores on synthetic tracks of known geometry: 40 points 8~px apart after the mouth (about the generated step), Gaussian position noise \(\sigma = 1\)~px unless stated, 200 draws per case. Original: share labelled toward / tangent / opposite / invalid by the chord score. Geometry: most frequent class.}\label{tab:11}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Track
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Original: tow./tan./opp./inv.
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Geometry class (share)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Chord
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Early--late change
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+tangent & 0 / 1 / 0 / 0 & straight, tangent (1.00) & 0.1° & 0.0° \\
+straight, aimed \(+ 10\)° & 1 / 0 / 0 / 0 & straight, aimed toward (1.00) & 10.0° & 0.1° \\
+straight, aimed \(+ 20\)° & 1 / 0 / 0 / 0 & straight, aimed toward (1.00) & 20.0° & 0.1° \\
+straight, aimed \(- 15\)° & 0 / 0 / 1 / 0 & straight, aimed outward (1.00) & \(- 15.0\)° & \(- 0.1\)° \\
+arc toward, \(R = 300\)~px & 1 / 0 / 0 / 0 & curving toward (1.00) & 30.9° & 47.1° \\
+arc toward, \(R = 150\)~px & 1 / 0 / 0 / 0 & curving toward (1.00) & 61.7° & 93.8° \\
+arc outward, \(R = 200\)~px & 0 / 0 / 1 / 0 & curving outward (1.00) & \(- 46.4\)° & \(- 70.4\)° \\
+decaying curvature & 1 / 0 / 0 / 0 & curving toward (1.00) & 26.0° & 20.8° \\
+loop, \(R = 45\)~px & 0 / 0 / 0 / 1 & curving toward (1.00) & --- & 289.0° \\
+straight, then curving & 1 / 0 / 0 / 0 & curving toward (1.00) & 14.7° & 47.6° \\
+stops after 4 frames & 0 / 0 / 0 / 1 & not applied (invalid) & --- & --- \\
+tangent + drift 0.5~px/frame & 0 / 1 / 0 / 0 & straight, tangent (0.92) & 3.5° & 0.2° \\
+tangent, noise \(\sigma = 3\)~px & 0 / 1 / 0 / 0 & straight, tangent (0.79) & 0.0° & 0.3° \\
+\end{longtable}
+}
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.0982}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1286}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1152}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1160}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1542}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.0908}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1290}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1681}}@{}}
+\caption{Geometry of the valid generated paths. Toward-bend outputs (original score) split by geometry; early trajectory heading and early--late heading change are medians over those outputs; decaying: turning in the second half of the path smaller than in the first half, among outputs that curve toward the bend.}\label{tab:12}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tubes
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Toward bend
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+curving
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+straight, aimed
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+other
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+early heading
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+early--late change
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+LTX 2B & curved & \hl{75/112} & \hl{70} & 2 & 3 & \hl{6.8°} & \hl{38.1°} \\
+LTX 2B & straight & \hl{0/20} & 0 & 0 & \hl{0} & --- & --- \\
+LTX 13B & curved & \hl{56/63} & \hl{53} & 0 & \hl{3} & \hl{13.1°} & \hl{135.2°} \\
+LTX 13B & straight & \hl{3/8} & \hl{3} & 0 & \hl{0} & \hl{19.8°} & \hl{111.2°} \\
+Wan 2.2 & curved & \hl{1/4} & 0 & \hl{1} & 0 & \hl{12.7°} & \hl{\(- 9.2\)°} \\
+\end{longtable}
+}
+
+Decaying among curving outputs: LTX 2B \hl{38/70, LTX 13B 31/53.} All valid outputs by geometry class (curving toward / straight aimed toward / tangent / straight aimed outward / curving outward): LTX 2B curved \hl{85/3/6/16/2, straight 0/0/20/0/0; LTX 13B curved 54/0/3/2/4, straight 3/0/3/0/2; Wan curved 0/1/3/0/0,} straight 0/0/2/0/0.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{media/image9.png}
+\caption{Early trajectory heading against early--late heading change for every valid output (values beyond the axes are clipped to the edge). The grey band marks \(\pm 10\)° of heading change; vertical lines mark ±5° of early trajectory heading. LTX curved-tube outputs lie mostly above the band (genuine turning), not to the right of it inside the band (straight paths aimed at a wrong angle).}\label{fig:9}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{media/image10.png}
+\caption{Which explicit predictor, computed only from the pre-exit motion, is closest to each valid curved-tube path: tangent, constant curvature (the curvature of the last six positions inside the tube, continued), or decaying curvature (the same curvature halving every 0.5~s of travel; fixed in advance). Distance: mean point-to-point distance after resampling each path and prediction at 30 equal arc-length steps over the path's own length. No parameter was fitted to generated outputs.}\label{fig:10}
+\end{figure}
+\hypertarget{appendix-c.-comparator-models-further-checks}{%
+\section{Comparator models: further checks}\label{appendix-c.-comparator-models-further-checks}}
+
+This appendix holds the methods and results of the comparator readouts, moved here from the main text.
+
+\hypertarget{latent-prediction-error}{%
+\subsection*{Latent prediction error}\label{latent-prediction-error}}
+
+V-JEPA~2 \cite{assran2025vjepa2} (ViT-L, 300M parameters, and ViT-g, 1B) encoded eight context frames and predicted the representations of eight future frames. The score was the L1 difference between predicted and observed future representations, averaged over the tokens covering the ball. We call it prediction error; it is a representation-space discrepancy, not a calibrated probability. Each item had five candidate futures: the tangent continuation, the curved reference path, and three manipulated futures in which the ball froze, vanished or reversed. We read the score in three views: the whole frame at 12~frames/s, a 512-px crop at 12~frames/s, and a 256-px crop at 24~frames/s. ViT-g was also read on the whole frame at 6~frames/s. Crop and frame rate changed together, so differences between views cannot be assigned to resolution alone. An item \emph{prefers the curved reference path} when the curved reference path has the lower error. A view passes a calibration check on an item when the manipulated future has higher error than the tangent future; we report every check at both token sets (all tokens and ball tokens).
+
+\hypertarget{multiple-choice-responses}{%
+\subsection*{Multiple-choice responses}\label{multiple-choice-responses}}
+
+Qwen2.5-VL 3B and 7B \cite{bai2025qwen25vl} and SmolVLM2 2.2B \cite{marafioti2025smolvlm,hf2025smolvlm2card} answered a four-choice diagram task. A still 2D diagram showed the tube, the ball at its mouth and four dashed paths: the tangent, two that continue the bend (one fully, one decaying) and one that curves to the opposite side. The letters were reshuffled across ten versions of each item, and each model answered at greedy decoding and at temperatures 0.7 and 1.0 (900 responses per model). Repeated letters and temperatures are repeated measurements of the same 30 scenes. Qwen2.5-VL 72B (4-bit AWQ) instead saw four frames from the last second before the exit and chose among ``straight'', ``bends left'' and ``bends right'', in three option orders at temperature 0 (90 answers). The two tasks differ in input and options, so the comparison does not isolate model size. A prompt asking the models to name the classic problem was not treated as a test of training-data contamination.
+
+\hypertarget{wan-and-cosmos-yield-few-valid-continuations-from-a-still}{%
+\subsection*{Wan and Cosmos yield few valid continuations from a still}\label{wan-and-cosmos-yield-few-valid-continuations-from-a-still}}
+
+\hl{Wan~2.2 produced 6 valid outputs from 30 attempts; most of the others turned back or turned sharply (reverse flag on 23 of 30 attempts). Its three valid circular-arc outputs, all on the 90° arc, were tangent-aligned. Its single valid spiral output had a chord angle of about \(+ 9\)°, but it was a straight path aimed toward the bend (Section~4.6). Only two straight-control outputs were valid (in the other four the ball was lost and turned back). The item comparison was 1/4 against 0/2 (\(p = .67\)), and only two blocks could be compared.} These sparse outputs show a different observed pattern from LTX, but they do not establish the absence of the error or physically correct prediction.
+
+Cosmos-Predict2 2B, conditioned the same way as Wan, produced \hl{no valid output from 30 attempts (29 carried the reverse flag),} so no comparison is possible (Table~\ref{tab:8}). Inspection of the clips shows why: from a single frame the model often moved the ball back into the tube, stopped it, let it vanish, or made it jump between positions. \hl{The six outputs that passed the earlier forward-travel rule are all flagged now, consistent with a ball that jumps or turns back rather than rolls.} We read this run as a failure to continue the motion from a still, not as evidence for or against the directional error.
+
+\hypertarget{v-jepa-2-results-depend-on-the-readout-and-fail-calibration}{%
+\subsection*{V-JEPA~2 results depend on the readout and fail calibration}\label{v-jepa-2-results-depend-on-the-readout-and-fail-calibration}}
+
+For ViT-L, the curved reference path had lower prediction error on 2 of 24 curved items and 1 of 6 straight items in both the 512-px crop and the whole frame, with median reference-minus-tangent gaps of \(+ 2.2\)\% and \(+ 2.4\)\% of the tangent error (Wilcoxon \(p = 2 \times 10^{- 6}\) in both; Table~\ref{tab:13}). These views, however, passed the frozen-ball check at the scored ball tokens on only 21/30 and 12/30 items, although they passed on 30/30 with all tokens. The 256-px view passed the ball-token freeze check on 30/30 items but preferred the curved reference path on all six straight controls. For ViT-g, the ball-token freeze check passed on at most 2/30 items in every view.
+
+Two further checks weakened the readout. In every view of both models, a future in which the ball vanished had \emph{lower} prediction error than the tangent future on at least 14 of 30 items, and with all tokens on every item (Appendix Table~\ref{tab:14}). At ball tokens, a reversing ball was more surprising than the tangent on at most 5 of 30 items. The score thus favours futures with less to predict, and no configuration combined good calibration with satisfactory straight-control behaviour. Some ViT-L scores are compatible with sensitivity to the tangent continuation, but the experiment does not establish that V-JEPA~2 lacks an impetus-like preference.
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.2349}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1763}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1763}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1801}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1034}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1290}}@{}}
+\caption{V-JEPA~2: calibration and candidate comparisons. Freeze: items on which a frozen-ball future has higher prediction error than the tangent future, all tokens / ball tokens. Reference-path comparisons and gaps use ball tokens; the gap is reference path minus tangent error as a percentage of tangent error (positive favours the tangent). Wilcoxon tests concern the 24 curved items.}\label{tab:13}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Model, view & Freeze & Ref. lower & Ref. lower & Median & Wilcoxon \\
+& all / ball & curved & straight & gap & \(p\) \\
+ViT-L, 512-px crop & 30 / 21 & 2/24 & 1/6 & +2.16\% & \(2 \times 10^{- 6}\) \\
+ViT-L, whole frame & 30 / 12 & 2/24 & 1/6 & +2.40\% & \(2 \times 10^{- 6}\) \\
+ViT-L, 256-px crop & 30 / 30 & 11/24 & 6/6 & +0.03\% & .55 \\
+ViT-g, 256-px crop & 30 / 2 & 10/24 & 6/6 & +0.12\% & .26 \\
+ViT-g, 512-px crop & 21 / 2 & 4/24 & 3/6 & +0.86\% & \(1 \times 10^{- 4}\) \\
+ViT-g, whole frame & 11 / 0 & 8/24 & 3/6 & +0.51\% & .015 \\
+ViT-g, whole, 6~fps & 9 / 0 & 6/24 & 3/6 & +0.90\% & .010 \\
+\end{longtable}
+}
+
+\hypertarget{multiple-choice-answers-depend-on-task-and-model}{%
+\subsection*{Multiple-choice answers depend on task and model}\label{multiple-choice-answers-depend-on-task-and-model}}
+
+Qwen2.5-VL 72B chose ``straight'' on all 90 prompts, and its three option orders agreed on every item. This is perfect performance on the options shown, but the correct answer was always straight, so it is also what a rule that ignores the image would produce. Scenes that require a curved answer are needed to test visual grounding.
+
+The smaller VLMs chose the straight path on only 17\% (Qwen 3B), 22\% (Qwen 7B) and 31\% (SmolVLM2) of straight-control trials, close to what each model's own letter preferences would produce if it ignored the picture (25\%, 24\% and 27\%; Figure~11A). Their letter use was strongly uneven: SmolVLM2 chose ``A'' on 61\% of trials, Qwen 7B on 8\%. Only 6 of 2,700 responses were unparsable, so parseability did not imply that the diagram was understood. Among wrong answers on curved tubes, the models chose a path continuing the bend on 49--61\% of trials, \emph{fewer} than their letter preferences alone predict (by 6 to 18 points; item-resampling intervals exclude zero for all three; Appendix~C). Their errors therefore lean away from the impetus answer, but the straight-control failure means that these responses cannot separate physical prediction from diagram reading, label mapping or response bias.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{media/image11.png}
+\caption{The judging and answering readouts fail their controls. (A) Small VLMs, four-choice diagram: share of valid answers choosing the tangent path, with 95\% intervals from resampling items; short bars show the rate expected if each model chose letters with its own letter frequencies and ignored the picture. Dashed line: uniform guessing. (B) V-JEPA~2: share of items (six per shape) on which the curved reference path had lower ball-token prediction error than the tangent. Brackets: items passing the frozen-ball check at the same ball tokens; solid lines: views passing it on more than 90\% of items.}\label{fig:11}
+\end{figure}
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.5807}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1998}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1034}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1161}}@{}}
+\caption{V-JEPA~2, every calibration check. Items (of 30) on which the manipulated future has higher prediction error than the tangent future, all tokens / ball tokens. A vanishing ball has lower error than the tangent on every item with all tokens, and on at least 14 of 30 items with ball tokens, in every view.}\label{tab:14}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model, view
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+freeze
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+vanish
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+reverse
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+ViT-L, 512-px crop & 30 / 21 & 0 / 0 & 22 / 4 \\
+ViT-L, 256-px crop & 30 / 30 & 0 / 0 & 24 / 2 \\
+ViT-L, whole frame & 30 / 12 & 0 / 3 & 27 / 5 \\
+ViT-g, 512-px crop & 21 / 2 & 0 / 4 & 25 / 4 \\
+ViT-g, 256-px crop & 30 / 2 & 0 / 0 & 29 / 0 \\
+ViT-g, whole frame & 11 / 0 & 0 / 10 & 22 / 1 \\
+ViT-g, whole frame, 6 frames/s & 9 / 0 & 0 / 16 & 23 / 1 \\
+\end{longtable}
+}
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1999}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2884}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2694}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2423}}@{}}
+\caption{Small VLMs against a letter-only rule: the model picks letters with its own observed frequencies (per model and decoding setting) and ignores the picture. Because letters were reshuffled across versions of each item, the rule predicts a geometry distribution for every trial. Interval: 95\%, resampling items.}\label{tab:15}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Model & straight chosen on straight tube & errors continuing the bend & difference {[}95\% int.{]} \\
+& observed / letter-only & observed / letter-only & \\
+Qwen2.5-VL 3B & .17 / .25 & .59 / .66 & \(- .07\) {[}\(- .12\), \(- .01\){]} \\
+Qwen2.5-VL 7B & .22 / .24 & .49 / .67 & \(- .18\) {[}\(- .29\), \(- .08\){]} \\
+SmolVLM2 2.2B & .31 / .27 & .61 / .66 & \(- .06\) {[}\(- .11\), \(- .01\){]} \\
+\end{longtable}
+}
+
+\hypertarget{exploratory-runs.}{%
+\paragraph*{Exploratory runs.}\label{exploratory-runs.}}
+
+An earlier LTX 2B run with simpler renders gave deviations toward the bend in 59\% of 46 valid curved-tube outputs and 1 of 11 straight controls; it was protocol exploration, not an independent replication. Manual closed-model trials used one spiral scene. Gemini (image editing) received two frames 0.5~s apart and placed the ball at three later times: 12 of 14 outputs were valid, with nine tangent-aligned, two opposite-side and one weak deviation toward the bend. Both Veo~3.1 Lite attempts were invalid because the ball first reversed around the spiral. These trials support no population estimate or ranking.
+
+\hypertarget{appendix-d.-records-available-for-audit}{%
+\section{Records available for audit}\label{appendix-d.-records-available-for-audit}}
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2024}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4143}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3833}}@{}}
+\caption{Status of the records recommended for an auditable release. ``Missing'' records are not reconstructed retrospectively.}\label{tab:16}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Record
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Available in the repository
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Missing or partial
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Stimulus & item ID, shape, layout, speed, camera, true and reference-path ball positions per frame, release frame, input clips and stills (\texttt{meta3d.json}, render scripts) & handedness is not counterbalanced: two layouts bend down the image and one bends up (Appendix~A) \\
+Generation attempt & item, seed index, checkpoint name, prompt and negative prompt, frame counts, steps, guidance (stage scripts) & checkpoint hashes; retry log for the Kaggle LTX 2B run \\
+Trajectory score & per-frame tracked coordinates for every attempt, chord angle, label, quality measures (\texttt{per\_clip.csv}); frame times follow from the output frame rate & tracker confidence per frame \\
+Validity decision & \hl{every triggered flag and the resulting label,} scene-check measures, rule thresholds in code & no manual decisions were made; no dated record that rules preceded output inspection \\
+V-JEPA comparison & per item, view and candidate: ball-token count, all-token and ball-token errors & per-token losses and masks \\
+VLM response & item, version, option mapping, temperature, seed, raw response, parsed letter and category & --- \\
+\end{longtable}
+}
+
+
+\hypertarget{appendix-e.-invalid-outputs-speed-and-colour}{%
+\section{Invalid outputs, speed and colour}\label{appendix-e.-invalid-outputs-speed-and-colour}}
+
+\hl{All 2,442 saved LTX attempts (main and follow-up runs) were scored with the flags of Section~3.2; \texttt{experiments/rescore\_v3/analyses\_af.md} gives every table. A clip can carry several flags. LTX 2B produced 339 invalid outputs in 1,266 attempts: 135 turned back or turned sharply, 119 changed the scene, 91 stopped, 56 were degraded and 3 lost the ball; 59 carried two or more flags. LTX 13B produced 283 in 1,176: 158 turned back or turned sharply, 82 stopped, 47 changed the scene, 36 were degraded and 12 lost the ball; 51 carried two or more flags.}
+
+\hl{The flags depended on the varied parameters (χ² tests, all \(p < .001\)). The straight tube was flagged most often (41\% of its attempts, mainly stops, 15\%, and reversals, 17\%), against 16--22\% for the circular arcs and the spiral. The faster ball was flagged more often (32\% against 19\%), mainly through degraded appearance (6\% against 1\%) and reversals (15\% against 9\%). Scene changes were twice as frequent for 2B as for 13B (9\% against 4\%). The straight-end-section scenes and the prompt without ``curved'' carried more reversals (20\% and 16\%, against 10\% with the original prompt).}
+
+\hl{Speed had little effect on the motion just after release: over the first six generated frames the ball moved at a median 1.02 (2B) and 1.04 (13B) times its input speed at 120~px/s, and 0.97 and 0.96 times at 200~px/s. Speed had a larger effect on curvature. The median accumulated turning after release was 10° at 120~px/s against 74° at 200~px/s for 2B, and 179° against 275° for 13B (Mann--Whitney \(p < 10^{-12}\) for both), and turning beyond 330° occurred only at 200~px/s. Speed was broadly conserved after curved tubes but not after the straight tube, where the generated ball slowed markedly (Figure~\ref{fig:12}): 1.9~s after the last input frame it moved at a median 0.85--1.03 times its input speed after curved tubes, against 0.14--0.59 times after the straight tube.}
+
+\hl{Colour degradation was mild. The ball is red with a yellow-orange stripe, so the tracker accepts red, orange and yellow pixels. The stripe's share of the ball pixels rose from 0.22 in the last input frame to about 0.31 in the last generated frame, the stripe was never lost, and the ball's area at release was a median 0.95 (13B) and 0.99 (2B) of its input area. Degraded appearance depended on speed and tube shape rather than on the model (3\% of 13B and 4\% of 2B attempts).}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{media/image12.png}
+\caption{\hl{Speed conservation. Median ball speed after the last input frame, relative to the input speed, after curved tubes (solid; band: interquartile range) and the straight tube (dashed), at 120 and 200~px/s, over all saved LTX attempts. Green: speed conserved, as for the true ball. Clips flagged degraded, lost or scene change are left out.}}\label{fig:12}
+\end{figure}
+
+\end{document}
