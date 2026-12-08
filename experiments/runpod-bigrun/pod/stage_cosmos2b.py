@@ -20,6 +20,15 @@ W, H, NF = 1056, 704, 93          # Cosmos' native 704 px height, at the stimuli
 if not a.dry:
     import torch
     from diffusers import Cosmos2VideoToWorldPipeline
+    import cosmos_guardrail.cosmos_guardrail as G
+    # Compatibility shim, guardrail stays fully on: in cosmos_guardrail 0.3.2 the checker's `.device` asks its
+    # Qwen3Guard / RetinaFace sub-modules for `.device`, which they do not define, so diffusers 0.43 fails with
+    # "'Cosmos2VideoToWorldPipeline' object has no attribute '_execution_device'". Give them that attribute.
+    def _dev(m):
+        return next(m.parameters()).device
+    for cls in (G.Qwen3Guard, G.RetinaFaceFilter):
+        if not hasattr(cls, "device"):
+            cls.device = property(_dev)
     pipe = Cosmos2VideoToWorldPipeline.from_pretrained(a.repo, torch_dtype=torch.bfloat16).to("cuda")
 
 todo = [(iid, j) for iid in ITEMS for j in range(a.seeds)]

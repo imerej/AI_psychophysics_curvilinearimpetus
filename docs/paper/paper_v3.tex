@@ -1,0 +1,278 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{1.6ex plus .4ex}{0.8ex}
+\titlespacing*{\subsection}{0pt}{1.2ex plus .3ex}{0.5ex}
+\setlength{\parskip}{0.25ex}
+\graphicspath{{figures/}}
+
+\title{\vspace{-1.2cm}Impetus in the Machine: One Family of Video Generators Exaggerates the Human Curved-Tube Error, While World Models and Vision--Language Models Do Not}
+\author{[Authors]\\ \small AI Psychophysics}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-0.8cm}
+
+\begin{abstract}
+\noindent
+People asked where a ball goes after it leaves a curved tube often say that it keeps curving, although physics predicts a straight path. AI models are now used as learned simulators of the physical world, but they are scored on how often they are right, not on whether they are wrong in the way people are. We therefore asked whether AI models show this \emph{curvilinear impetus} error. We showed models 30 rendered clips of a ball rolling through a straight control tube, three circular arcs or a spiral, stopped just before the exit, and read out their prediction in three ways: by generating the continuation (three video generators), by judging which of two futures is less surprising (a latent world model, V-JEPA~2), and by answering a multiple-choice question (four vision--language models). The LTX-Video generators kept the ball curving on 68\% (2B) and 86\% (13B) of curved-tube clips but rarely on the straight tube, more often than people do. The Wan~2.2 generator never did so on circular arcs. V-JEPA~2 showed no consistent preference for the curving future, and the largest vision--language model always chose the straight path. A human misconception can therefore emerge from video training alone, but only in some generators and only when the model must produce the motion. How a model is wrong is a sharper probe of what it has learned than how often it is right.
+\end{abstract}
+
+\section{Introduction}
+
+People make systematic errors when they reason explicitly about motion. In the curved-tube problem, a ball is shot through a tube lying flat on a table, and participants draw its path after the exit. In the original study, 33\% of students drew a ball leaving a C-shaped tube as still curving, and 51\% did so for a spiral \citep{mccloskey1980}. When people chose among six drawn paths after watching an animation, 26\% chose a curving one \citep{mccloskeykohl1983}. Most curved drawings straighten gradually, as if an ``impetus'' acquired in the tube wore off over time \citep{mccloskey1983}. The error depends on the task. People judge animated trajectories more accurately than static diagrams \citep{kaiser1985}, school-age children err more than younger children and adults \citep{kaiser1986}, and the answers shift with the response format \citep{cookebreedin1994}. People who draw wrong paths can still act on moving objects as if they simulated nearly correct physics \citep{battaglia2013,smith2018}.
+
+Two accounts of the error compete. The conceptual account holds that people have a naive theory of motion, close to medieval impetus theory. The experiential account holds that the error reflects the statistics of everyday experience: objects that we see moving along curves usually keep curving, because something constrains them. The experiential account is hard to test in people, whose visual experience cannot be controlled. It does, however, make a prediction for machines: a model that learns only from the statistics of natural video should show the error, if those statistics are enough to produce it.
+
+AI video models make this test possible, but they have not been evaluated this way. Video generators are presented as ``world simulators'', and self-supervised predictive models such as V-JEPA~2 show intuitive-physics knowledge in violation-of-expectation tests \citep{garrido2025,assran2025}. Current benchmarks, however, measure accuracy \citep{bordes2025,garrido2025,kang2024,motamed2025}, and models can match human accuracy while making different errors \citep{li2026}. Whether models make the \emph{specific} errors that people make is largely unknown.
+
+We asked whether video generators, a world model and vision--language models (VLMs) continue the curvature after a curved tube. Because the human error depends on the task, we used three readouts that parallel human tasks: \emph{generating} the future (like drawing a path), \emph{judging} which future is less surprising (like rating a moving display), and \emph{answering} a question about a diagram (like choosing among drawn paths). We found the human error, in an exaggerated form, in one family of video generators. We did not find it in another generator, in the world model, or in the VLMs.
+
+\section{Related work}
+
+\paragraph{Intuitive physics in machines.} Benchmarks test whether vision models predict physical outcomes, mostly by accuracy: Physion compares people and models on predicting object contact \citep{bear2021}, IntPhys~2 and the V-JEPA studies test violations of permanence, solidity and continuity \citep{bordes2025,garrido2025}, and Physics-IQ and related work score video generators against real footage \citep{motamed2025,kang2024}. These studies ask how often a model is right. We ask whether it is wrong in a specific human way.
+
+\paragraph{Cognitive psychology as a tool for AI.} A growing ``machine psychology'' applies classic experiments to AI models to reveal how they reason \citep{binz2023,hagendorff2023}. Applied to multimodal models, this approach has shown that VLMs fall short of people on intuitive physics and causal reasoning \citep{schulzebuschoff2025}, and that models can match human accuracy with non-human strategies \citep{li2026}. We extend it from accuracy to a signature error, and from language-based models to video generators and latent world models.
+
+\section{Human reference data}
+
+We compared models with published human percentages, because no raw human data are public for this problem (Table~\ref{tab:human}). We matched the C-shaped tube to our 180\textdegree\ arc and the spiral to our spiral, which has fewer turns (1.1 vs.\ about 2). No group percentage exists for a 90\textdegree\ or a 270\textdegree\ arc. People almost always draw a straight exit for a straight tube \citep{kaiser1986}, and 65\% of people in the six-choice study chose the correct straight path \citep{mccloskeykohl1983}. With about 48 people per item, the 95\% confidence interval on each human percentage is about $\pm$14 points.
+
+\begin{table}[h]
+\centering\small
+\caption{Published human rates of curving answers on the tube problem.}
+\label{tab:human}
+\begin{tabular}{llllr}
+\toprule
+Study & Format & Tube (our match) & $n$ & \% curving \\
+\midrule
+McCloskey et al.\ \citep{mccloskey1980} & draw, still diagram & C (180\textdegree) & $\approx$48 & 33\% \\
+McCloskey et al.\ \citep{mccloskey1980} & draw, still diagram & spiral & $\approx$47 & 51\% \\
+McCloskey \& Kohl \citep{mccloskeykohl1983}, Exp.~2 & choose 1 of 6 & spiral & 72 & 26\% \\
+Kaiser et al.\ \citep{kaiser1986} & draw & straight & --- & $\approx$0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Methods}
+
+\paragraph{Terms.} We use the following terms throughout. A response \emph{keeps curving} when the ball's path after the exit turns towards the side the tube bent; this is the impetus error. It \emph{bends outward} when it turns the other way, and it is \emph{straight} otherwise. The \emph{curving foil} is a rendered future in which the ball keeps the tube's curvature. The \emph{straight control} is the straight tube, after which no response should keep curving.
+
+\subsection{Stimuli}
+We rendered a red, striped ball rolling through a metal tube on a table, seen from above at about 45\textdegree\ (Figure~\ref{fig:stim}). The tube was straight, a 90\textdegree, 180\textdegree\ or 270\textdegree\ arc, or a 1.1-turn spiral. Each shape appeared at two ball speeds (120 and 200 px/s) and in three layouts, giving 30 items. For each item we rendered the full clip with the true straight exit, and a curving foil. The model runs used a Blender rendering at 768$\times$512 px and 24 frames/s. Every model input stopped one frame before the ball reached the tube mouth, so no model saw any motion after the exit.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig1_stimuli.pdf}
+\caption{The five tube shapes. One item per shape is shown (preview render). White dots: ball path inside the tube. Solid green: true straight exit. Dashed pink: curving foil. The straight tube has no foil; for the world model it was paired with a gentle bend.}
+\label{fig:stim}
+\end{figure}
+
+\subsection{Models and readouts}
+
+\paragraph{Generate.} Three video generators continued each item. LTX-Video 2B (v0.9.5) and 13B (v0.9.7) \citep{hacohen2024} received the last 33 frames of the clip and generated 81 frames at 24 frames/s, with 40 denoising steps and guidance 3. The 2B made six samples per item and the 13B three, with the same seeds. Their prompt described the scene and named the direction in which the ball was heading at the exit, which, if anything, favours a straight path. Wan~2.2 image-to-video A14B \citep{wan2025} accepts only an image. It therefore received the last still frame before the exit and generated 49 frames at 16 frames/s, one sample per item, with a prompt that named no direction and asked that the tube stay unchanged. LTX-Video 2B was also run from the still, but it froze the scene in most clips (36 of 60 invalid), so we report only its clip-conditioned results.
+
+\paragraph{Judge.} V-JEPA~2 \citep{assran2025} encoded 8 context frames and predicted the representation of the next 8 frames. Its \emph{surprise} was the L1 error between the predicted and the actual future representation, averaged over the tokens covering the ball. For each item we built five futures: the true exit, the curving foil, and three impossible futures used for calibration, in which the ball freezes, vanishes, or rolls back. We read surprise in three views: the whole frame (12 frames/s), a 512-px crop around the exit (12 frames/s), and a 256-px crop (24 frames/s). An item \emph{prefers curving} when the foil is less surprising than the true exit. We trusted a view only if a frozen ball was more surprising than the true exit on nearly all items. We tested ViT-L (300M parameters) and ViT-g (1B).
+
+\paragraph{Answer.} The VLMs answered one of two questions. In the \emph{four-choice diagram}, a still 2D diagram showed the tube, the ball at the mouth and four dashed paths: one straight, two that keep curving, and one that bends outward. The letters were reshuffled across 10 versions of each item, and the prompt followed the wording of McCloskey et al.\ \citep{mccloskey1980}. Qwen2.5-VL 3B and 7B \citep{bai2025} and SmolVLM2 2.2B \citep{marafioti2025} each answered 300 trials at three temperatures (greedy, 0.7 and 1.0), giving 2{,}700 answers. None of them correctly described the McCloskey problem when asked, which makes recall of the textbook answer unlikely. In the \emph{three-choice video question}, Qwen2.5-VL 72B (4-bit) saw four frames from the last second before the exit and chose between ``straight'', ``bends left'' and ``bends right'', in three option orders at temperature 0 (90 answers).
+
+\paragraph{Closed models.} We also prompted two closed models by hand, on the spiral item only. Gemini (image editing) received two frames 0.5~s apart and was asked to add the ball at three later times (14 runs). Veo~3.1 Lite generated two clips from the 3D spiral still. Cosmos-Predict2 2B was set up but could not be loaded, because its required safety checker is in a gated repository to which our account had no access.
+
+\subsection{Scoring and statistics}
+\label{sec:scoring}
+A colour tracker followed the ball in each generated clip, starting from its known position at the last input frame. We compared the heading of the late path with the exit tangent. A turn of more than 5\textdegree\ towards the tube's side scored as keeps curving, more than 5\textdegree\ the other way as bends outward, and anything else as straight. We fixed these rules before seeing any output. On the rendered ground truth they scored every true exit as straight (within $\pm$0.2\textdegree) and every foil as keeps curving (12--58\textdegree). We excluded a clip if the ball was lost, stopped or degraded, or if a scene check found that the tube had deformed or a second ball had appeared; we report all exclusions. We mapped VLM answers onto the same three labels.
+
+Our main test asked whether keeps-curving responses were more frequent after curved tubes than after the straight control (Fisher's exact test, one-sided). Samples of the same item share an input and are not independent. We therefore report as primary an \emph{item-level} test, in which each item counts once with the majority label of its samples, and give the pooled clip-level test only for comparison. We fitted the same psychometric function (a cumulative Gaussian in bend angle, two parameters, maximum likelihood with parametric-bootstrap confidence intervals) to people and to models. The models ran on a free Kaggle GPU (LTX 2B, ViT-L, small VLMs) and on one rented A100 for 5.9~h (\$8.23; LTX 13B, Wan~2.2, ViT-g, Qwen 72B).
+
+\section{Results}
+
+\subsection{Generating: LTX-Video keeps the ball curving, Wan~2.2 does not}
+
+\begin{table}[t]
+\centering\small
+\caption{Both LTX-Video models keep the ball curving after curved tubes far more often than after the straight tube; Wan~2.2 does not. Cells: keeps-curving responses / valid clips or answers. Item-level test: items whose majority label is keeps curving, curved tubes vs.\ straight control (Fisher, one-sided).}
+\label{tab:gen}
+\begin{tabular}{lcccccl}
+\toprule
+Model & straight & 90\textdegree & 180\textdegree & 270\textdegree & spiral & Item-level test \\
+\midrule
+LTX-Video 2B (6 samples) & 1/24 & 20/32 & 21/30 & 24/31 & 16/27 & 17/24 vs.\ 0/6, $p=.003$ \\
+LTX-Video 13B (3 samples) & 2/9 & 10/15 & 14/17 & 16/16 & 14/15 & 20/24 vs.\ 1/5, $p=.013$ \\
+Wan 2.2 A14B (1 sample) & 0/2 & 0/6 & 0/4 & 0/3 & 2/2 & 2/15 vs.\ 0/2, $p=.77$ \\
+Qwen2.5-VL 72B (3 orders) & 0/18 & 0/18 & 0/18 & 0/18 & 0/18 & --- \\
+\midrule
+People, drawing & $\approx$0\% & --- & 33\% & --- & 51\% & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig2_paths.pdf}
+\caption{LTX-Video continues the arc after the exit; Wan~2.2 releases the ball. Tracked ball paths in generated videos, drawn over a preview render of the same item. Left: LTX-Video 13B, 270\textdegree\ item; all three samples keep curving and wrap around. Middle: LTX-Video 13B, spiral item; the curving samples follow the spiral round instead of leaving it. Right: Wan~2.2, 90\textdegree\ item; the ball leaves the mouth and bends slightly outward. Black dots: start of tracking.}
+\label{fig:paths}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig3_main.pdf}
+\caption{LTX-Video keeps the ball curving more often than people do; Wan~2.2 and Qwen 72B do not. Share of valid responses that keep curving after the exit, by tube shape, with Wilson 95\% intervals. Open markers: cells with fewer than five valid clips. Black: published human rates (Table~\ref{tab:human}).}
+\label{fig:main}
+\end{figure}
+
+\paragraph{LTX-Video 2B} kept the ball curving on 81 of 120 valid curved-tube clips (68\%), but on only 1 of 24 straight-control clips (4\%; Table~\ref{tab:gen}). At the item level, 17 of 24 curved items kept curving on most samples, against none of 6 straight items ($p=.003$; clip-level $p=4\times10^{-9}$). The rate was 59--77\% for every curved shape and similar at both speeds (64\% and 72\%). The 39 valid curved-tube clips that did not keep curving split into 23 straight and 16 outward. We excluded 36 of 180 clips (19 by the scene check, 9 stopped, 7 degraded, 1 lost). An earlier run with simpler renders showed the same pattern (59\% of 46 curved-tube clips vs.\ 1 of 11 straight).
+
+\paragraph{LTX-Video 13B} showed the bias more strongly than the 2B model, and its curves were larger. It kept the ball curving on 54 of 63 valid curved-tube clips (86\%), rising from 67\% at 90\textdegree\ to 100\% at 270\textdegree\ and 93\% on the spiral (Figure~\ref{fig:main}). At the item level, 20 of 24 curved items kept curving against 1 of 5 straight items ($p=.013$); the pooled clip-level test ($p=.0002$) overstates this evidence because it treats the three seeds of an item as independent. The median turn of the late path was 70\textdegree\ on the 270\textdegree\ tube and 69\textdegree\ on the spiral, against 11--28\textdegree\ for the 2B model, and several samples wrapped around a full circle (Figure~\ref{fig:paths}). The larger model was, however, also less specific: it kept curving on 2 of 9 straight-control clips (22\%). We excluded 18 of 90 clips (10 stopped, 6 by the scene check, 2 degraded).
+
+\paragraph{Wan~2.2} never kept the ball curving on the circular arcs: of 13 valid clips, 8 went straight and 5 bent outward (median turn $-2$\textdegree\ to $-4$\textdegree). Only the spiral produced curving responses, in both of its 2 valid clips (+9\textdegree). These two clips are anecdotal: four other spiral clips were excluded because the tube itself changed, and the model's overall test was null ($p=.77$). We excluded 13 of 30 clips (9 by the scene check, and 4 straight-control clips in which the ball was lost).
+
+\paragraph{Compared with people,} both LTX models kept the ball curving more often. On the C-shaped (180\textdegree) tube, LTX 2B kept curving on 70\% of clips and LTX 13B on 82\%, against 33\% of human drawings (Fisher one-sided $p=.002$ and $p=.0006$). On the spiral, LTX 13B kept curving on 93\% of clips, against 51\% of drawings ($p=.003$) and 26\% of choices. The models' curves were also more extreme: people who draw a curve usually draw it straightening \citep{mccloskey1983}, whereas LTX often continued the full arc. The psychometric fit placed the 50\% point at 127\textdegree\ of bend for LTX 2B (95\% CI 14--199\textdegree) and at 364\textdegree\ for people (303--458\textdegree). This comparison is rough: LTX behaves like a step from the straight tube to any bend rather than a gradual rise, and the human fit rests on three points.
+
+\paragraph{The LTX result survives most robustness checks} (Appendix~\ref{app:robust}). Resampling whole items (so that seeds are not counted as independent) gives a curved-minus-straight difference of 63 points for LTX 2B (95\% CI 48--78) and 64 points for LTX 13B (18--93), with item-level permutation $p<.001$ for both. Changing the 5\textdegree\ threshold from 2.5\textdegree\ to 30\textdegree\ leaves the straight-control rate flat, while the curved-tube rate falls gradually; at 30\textdegree, LTX 13B still keeps curving on 60\% of curved-tube clips against 11\% of straight-control clips. Dropping the scene check changes no rate by more than 4 points. The one check that LTX 13B fails is the worst case for exclusions, in which every excluded curved-tube clip is counted as not curving and every excluded straight-control clip as curving ($p=.19$; LTX 2B still $p=.02$). Seeds of the same item agreed only moderately (agreement beyond chance $\kappa=0.32$ for 2B and $0.20$ for 13B), and the item rates of the two LTX models were uncorrelated (Spearman $\rho=-0.14$). The bias therefore looks like a general tendency of the model rather than a property of particular items.
+
+\subsection{Judging: V-JEPA~2 shows no consistent impetus preference}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig4_judges.pdf}
+\caption{Neither the small VLMs nor V-JEPA~2 shows a human-like impetus preference. (A) Small VLMs, four-choice diagram: share of valid answers choosing the straight path (Wilson 95\% CIs). Dashed line: chance (25\%). Star: people choosing among six paths for the spiral. (B) V-JEPA~2: share of items (6 per shape) in which the curving foil was less surprising than the true exit. Brackets: items on which a frozen ball was more surprising than the true exit (calibration). Dotted lines and open markers: a view that fails calibration.}
+\label{fig:judges}
+\end{figure}
+
+\paragraph{ViT-L} expected the correct straight exit in the two views that passed both checks. All three views passed calibration (30/30 items). In the 512-px crop, the curving foil was less surprising on only 1 of 6 straight items and 2 of 24 curved items, and the whole-frame view agreed (Figure~\ref{fig:judges}B). The true exit was less surprising by a median of 2.2--2.4\% (Wilcoxon signed-rank over the 24 curved items, $p<10^{-5}$ in both views). The 256-px crop at 24 frames/s, however, preferred the curving foil on all 6 straight items, which fails the straight control; the conclusion therefore depends on the readout. An earlier run that averaged surprise over the whole frame, where the ball covers only a few pixels, produced differences under 1\% and was uninformative.
+
+\paragraph{ViT-g} showed no consistent preference in its only calibrated view. The 256-px crop passed calibration (30/30), while the 512-px crop (21/30), the whole frame (11/30) and a 6-frames/s whole-frame view (9/30) did not. In the calibrated view, the curving foil was less surprising on 50\%, 67\%, 33\% and 17\% of the 90\textdegree, 180\textdegree, 270\textdegree\ and spiral items, but also on all 6 straight items, the same failure of the straight control as ViT-L in that view. The larger model therefore did not produce a human-like judgement.
+
+\subsection{Answering: the largest VLM is always right; small VLMs cannot read the task}
+
+\paragraph{Qwen2.5-VL 72B} chose ``straight'' on all 90 questions, and its three option orders agreed on all 30 items. It gave the textbook answer and showed no impetus bias.
+
+\paragraph{The small VLMs} failed the straight control, so their answers say nothing about physical beliefs. On the straight tube, where the answer is obvious, they chose the straight path on 17\% (Qwen 3B), 22\% (Qwen 7B) and 31\% (SmolVLM2) of trials, at or below the 25\% chance level (Figure~\ref{fig:judges}A). Qwen 7B beat chance on the arcs (57--62\% correct), Qwen 3B less clearly (29--43\%), and SmolVLM2 never did. The answers instead followed letter position: SmolVLM2 chose ``A'' on 61\% of trials and Qwen 7B on only 8\%. Only 6 of 2{,}700 answers (0.2\%) were unparsable. Even the errors were not impetus-like. Among wrong answers, two of the three options keep curving, so a guesser would pick a curving one 67\% of the time; the three models did so on only 49--61\% of wrong answers on curved tubes (binomial tests against 2/3, all $p<.005$), which leans towards the outward path.
+
+\paragraph{The closed models,} tested by hand, gave only anecdotes. Of 14 Gemini runs on the spiral, 12 were valid; 9 placed the ball on a straight line, 2 bent outward and 1 kept curving weakly (8\%, against 51\% of human drawings). Both Veo~3.1 Lite clips were invalid, because the ball first rolled back around the spiral before leaving the tube.
+
+\section{Discussion}
+
+We asked whether AI models make the human curved-tube error. One family of video generators, LTX-Video, made it at two scales, more often and more extremely than people. Another generator, a latent world model and the largest VLM did not.
+
+\paragraph{The error can be learned from video.} The LTX generators saw the ball's motion and were told its exit direction, so missing velocity information does not explain the curving. A more likely source is a prior learned from natural video, in which objects seen moving on curves usually keep curving. A generator that extends the most typical motion therefore extends the arc. This result shows that the experiential account of the human error is \emph{sufficient}: visual statistics and a generative objective can produce the error without beliefs or language. It also limits the use of such generators as world simulators, because they extrapolate recent motion instead of applying inertia.
+
+\paragraph{The error is not inevitable.} Wan~2.2, V-JEPA~2 and Qwen 72B did not keep the ball curving, so training on video does not by itself produce the error. Their correct answers are, however, weak evidence of physical understanding, because the correct answer here is also the simplest continuation: keep going straight. Problems in which the simplest continuation is wrong, such as a pendulum cut at the top of its swing or a ball dropped from a moving carrier, would test understanding more strongly. Our design cannot tell whether LTX and Wan differ because of training data, architecture, conditioning (a clip versus a still) or prompt.
+
+\paragraph{Generating and judging dissociate.} A generator that errs and a predictive model that does not echo the human dissociation between explicit prediction and perception or action \citep{kaiser1985,smith2018}. The two models also differ in architecture, objective and size, so this is a parallel rather than a shared mechanism. Comparing a generator's own likelihood of each exit would test the readouts within one model.
+
+\paragraph{Limitations.} (1)~\emph{Small samples.} LTX 13B has three samples per item and Wan one, and after exclusions several cells hold fewer than five clips; we used item-level tests for this reason. (2)~\emph{Exclusions.} Up to 43\% of a model's clips were excluded (Wan), mostly because the generator altered the tube or the ball stopped. Under the worst-case assignment of excluded clips, the LTX 13B effect is no longer significant ($p=.19$), so more samples are needed to make it robust to exclusions. (3)~\emph{Readout sensitivity.} The V-JEPA results depend on the view: some views fail calibration, and one calibrated view fails the straight control. Calibration used all future tokens; on ball tokens alone, the frozen-ball check is weaker (ViT-g passes on at most 2 of 30 items in every view). (4)~\emph{VLM scoring asymmetry.} In the three-choice VLM question, a bend to either side of the straight tube counts as keeps curving, whereas for the generators only the foil's side counts. A random answerer would thus score 33\% on curved tubes but 67\% on the straight tube, so the VLM straight-control cell is not comparable with the generators' (moot here, because every answer was straight). (5)~\emph{Human comparison.} The human data are published percentages from other formats, with about 50 people per item and spirals with more turns; no person saw our rendered stimuli. (6)~\emph{Coverage.} Prompts and conditioning differed between generators, and Cosmos and most closed models were not run.
+
+\paragraph{Conclusions and open questions.} A video generator trained on natural video can reproduce, and exaggerate, a classic human misconception about motion, while other generators, a predictive world model and a large VLM do not. Three questions remain open. Which property of LTX-Video (data, architecture or conditioning) produces the error? Do people show the same rates on our rendered clips? Do generators also reproduce other classic errors, such as the straight-down belief for objects dropped from moving carriers? For world models used in planning, how a model is wrong matters as much as how often.
+
+\section*{Data and code}
+All stimuli, model outputs, scored tables and scripts are in the project repository. All numbers in this paper were recomputed from the saved outputs; no new data were collected for it. The robustness analyses are produced by \texttt{reanalysis/reanalyze.py}.
+
+{\small
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+\bibitem[McCloskey et~al.(1980)]{mccloskey1980} McCloskey, M., Caramazza, A., \& Green, B. (1980). Curvilinear motion in the absence of external forces: Naive beliefs about the motion of objects. \emph{Science, 210}(4474), 1139--1141.
+\bibitem[McCloskey and Kohl(1983)]{mccloskeykohl1983} McCloskey, M., \& Kohl, D. (1983). Naive physics: The curvilinear impetus principle and its role in interactions with moving objects. \emph{JEP: Learning, Memory, and Cognition, 9}(1), 146--156.
+\bibitem[McCloskey(1983)]{mccloskey1983} McCloskey, M. (1983). Naive theories of motion. In D. Gentner \& A. L. Stevens (Eds.), \emph{Mental Models}. Erlbaum.
+\bibitem[Kaiser et~al.(1985)]{kaiser1985} Kaiser, M. K., Proffitt, D. R., \& Anderson, K. (1985). Judgments of natural and anomalous trajectories in the presence and absence of motion. \emph{JEP: Learning, Memory, and Cognition, 11}(4), 795--803.
+\bibitem[Kaiser et~al.(1986)]{kaiser1986} Kaiser, M. K., McCloskey, M., \& Proffitt, D. R. (1986). Development of intuitive theories of motion: Curvilinear motion in the absence of external forces. \emph{Developmental Psychology, 22}(1), 67--71.
+\bibitem[Cooke and Breedin(1994)]{cookebreedin1994} Cooke, N. J., \& Breedin, S. D. (1994). Constructing naive theories of motion on the fly. \emph{Memory \& Cognition, 22}(4), 474--493.
+\bibitem[Battaglia et~al.(2013)]{battaglia2013} Battaglia, P. W., Hamrick, J. B., \& Tenenbaum, J. B. (2013). Simulation as an engine of physical scene understanding. \emph{PNAS, 110}(45), 18327--18332.
+\bibitem[Smith et~al.(2018)]{smith2018} Smith, K. A., Battaglia, P. W., \& Vul, E. (2018). Different physical intuitions exist between tasks, not domains. \emph{Computational Brain \& Behavior, 1}(2), 101--118.
+\bibitem[Garrido et~al.(2025)]{garrido2025} Garrido, Q., Ballas, N., Assran, M., Bardes, A., Najman, L., Rabbat, M., Dupoux, E., \& LeCun, Y. (2025). Intuitive physics understanding emerges from self-supervised pretraining on natural videos. \emph{arXiv:2502.11831}.
+\bibitem[Assran et~al.(2025)]{assran2025} Assran, M., Bardes, A., Fan, D., Garrido, Q., Howes, R., Komeili, M., et al. (2025). V-JEPA 2: Self-supervised video models enable understanding, prediction and planning. \emph{arXiv:2506.09985}.
+\bibitem[Bordes et~al.(2025)]{bordes2025} Bordes, F., Garrido, Q., Kao, J. T., Williams, A., Rabbat, M., \& Dupoux, E. (2025). IntPhys 2: Benchmarking intuitive physics understanding in complex synthetic environments. \emph{arXiv:2506.09849}.
+\bibitem[Kang et~al.(2024)]{kang2024} Kang, B., Yue, Y., Lu, R., Lin, Z., Zhao, Y., Wang, K., Huang, G., \& Feng, J. (2024). How far is video generation from world model: A physical law perspective. \emph{arXiv:2411.02385}.
+\bibitem[Motamed et~al.(2025)]{motamed2025} Motamed, S., Culp, L., Swersky, K., Jaini, P., \& Geirhos, R. (2025). Do generative video models understand physical principles? \emph{arXiv:2501.09038}.
+\bibitem[Li et~al.(2026)]{li2026} Li, F., Zheng, S., Yin, Z., Cui, J., Ji, L., \& Liu, J. (2026). Human-level accuracy, non-human strategies: Revealing model-human divergence in video physical reasoning. In \emph{ECCV 2026}.
+\bibitem[Bear et~al.(2021)]{bear2021} Bear, D. M., Wang, E., Mrowca, D., Binder, F. J., Tung, H.-Y. F., Pramod, R. T., et al. (2021). Physion: Evaluating physical prediction from vision in humans and machines. In \emph{NeurIPS Datasets and Benchmarks Track}. \emph{arXiv:2106.08261}.
+\bibitem[Binz and Schulz(2023)]{binz2023} Binz, M., \& Schulz, E. (2023). Using cognitive psychology to understand GPT-3. \emph{PNAS, 120}(6), e2218523120.
+\bibitem[Hagendorff(2023)]{hagendorff2023} Hagendorff, T. (2023). Machine psychology: Investigating emergent capabilities and behavior in large language models using psychological methods. \emph{arXiv:2303.13988}.
+\bibitem[Schulze Buschoff et~al.(2025)]{schulzebuschoff2025} Schulze Buschoff, L. M., Akata, E., Bethge, M., \& Schulz, E. (2025). Visual cognition in multimodal large language models. \emph{Nature Machine Intelligence, 7}, 96--106.
+\bibitem[HaCohen et~al.(2024)]{hacohen2024} HaCohen, Y., Chiprut, N., Brazowski, B., Shalem, D., Moshe, D., Richardson, E., et al. (2024). LTX-Video: Realtime video latent diffusion. \emph{arXiv:2501.00103}.
+\bibitem[Wan Team(2025)]{wan2025} Wan Team (2025). Wan: Open and advanced large-scale video generative models. \emph{arXiv:2503.20314}.
+\bibitem[Bai et~al.(2025)]{bai2025} Bai, S., Chen, K., Liu, X., Wang, J., Ge, W., Song, S., et al. (2025). Qwen2.5-VL technical report. \emph{arXiv:2502.13923}.
+\bibitem[Marafioti et~al.(2025)]{marafioti2025} Marafioti, A., Zohar, O., Farr\'e, M., Noyan, M., Bakouch, E., Cuenca, P., et al. (2025). SmolVLM: Redefining small and efficient multimodal models. \emph{arXiv:2504.05299}.
+\end{thebibliography}
+}
+
+\clearpage
+\appendix
+\section{Robustness analyses}
+\label{app:robust}
+All analyses use only the saved outputs. They are produced by the script \texttt{reanalyze.py}, and the full tables are in \texttt{tables.md} (folder \texttt{reanalysis}).
+
+\begin{table}[h]
+\centering\small
+\caption{Item-clustered statistics. Rates pool valid clips; 95\% CIs from 5{,}000 bootstrap resamples of items within each condition. Permutation test: curved/straight labels shuffled across items (20{,}000 permutations, one-sided).}
+\label{tab:r1}
+\begin{tabular}{lcccc}
+\toprule
+Model & curved [CI] & straight [CI] & difference [CI] & permutation $p$ \\
+\midrule
+LTX-Video 2B & .68 [.54, .80] & .04 [.00, .13] & .63 [.48, .78] & .0001 \\
+LTX-Video 13B & .86 [.75, .95] & .22 [.00, .67] & .64 [.18, .93] & .0004 \\
+Wan 2.2 & .13 [.00, .33] & .00 [.00, .00] & .13 [.00, .33] & .77 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Sensitivity to exclusions (keeps curving / clips; curved tubes then straight control). Worst case: excluded curved-tube clips counted as not curving, excluded straight-control clips as curving.}
+\label{tab:r2}
+\begin{tabular}{llll}
+\toprule
+Model & strict (main text) & no scene check & worst case (clip-level $p$) \\
+\midrule
+LTX-Video 2B & 81/120, 1/24 & 91/133, 2/30 & 81/144, 13/36 ($p=.024$) \\
+LTX-Video 13B & 54/63, 2/9 & 58/67, 2/11 & 54/72, 11/18 ($p=.19$) \\
+Wan 2.2 & 2/15, 0/2 & 4/24, 0/2 & 2/24, 4/6 ($p=1$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{V-JEPA~2, paired item-level tests. Gap: surprise of the curving foil minus surprise of the true exit (ball tokens, \% of the true exit); positive means the true exit is expected. Calibration: items on which a frozen ball is more surprising than the true exit, using all tokens / ball tokens only.}
+\label{tab:r5}
+\footnotesize
+\begin{tabular}{llccc}
+\toprule
+Model, view & calib.\ all / ball & median gap & Wilcoxon $p$ & prefer curving: curved, straight \\
+\midrule
+ViT-L, 512-px crop & 30 / 21 & +2.16\% & $2\times10^{-6}$ & 2/24, 1/6 \\
+ViT-L, whole frame & 30 / 12 & +2.40\% & $2\times10^{-6}$ & 2/24, 1/6 \\
+ViT-L, 256-px crop & 30 / 30 & +0.03\% & .55 & 11/24, 6/6 \\
+ViT-g, 256-px crop & 30 / 2 & +0.12\% & .26 & 10/24, 6/6 \\
+ViT-g, 512-px crop & 21 / 2 & +0.86\% & $1\times10^{-4}$ & 4/24, 3/6 \\
+ViT-g, whole frame & 11 / 0 & +0.51\% & .015 & 8/24, 3/6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figS1_bends.pdf}
+\caption{The bias is visible in the raw turn angles, not only in the thresholded labels. Each dot is one clip's turn after the exit (positive = towards the side the tube bent). Filled: valid clips; open: excluded clips; bars: medians of valid clips; grey band: $\pm$5\textdegree.}
+\label{fig:s1}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.75\linewidth]{figS2_threshold.pdf}
+\caption{The difference between curved tubes and the straight control holds at every threshold from 2.5\textdegree\ to 30\textdegree. Filled: curved tubes; open: straight control. Dotted line: the 5\textdegree\ threshold used in the main text.}
+\label{fig:s2}
+\end{figure}
+\end{document}

@@ -1,0 +1,13 @@
+orig    ltx13b  curved 106/125 (19 exc) straight 9/48 (24 exc) p=4.4e-16 | bend down 63/81 (15 exc) up 43/44 (4 exc) p=0.0031 | curved seeds0-2 54/63 (9 exc) 6-8 52/62 (10 exc)
+orig    ltx2b   curved 77/129 (15 exc) straight 1/50 (22 exc) p=2.1e-14 | bend down 63/83 (13 exc) up 14/46 (2 exc) p=6.8e-07 | curved seeds0-2 41/64 (8 exc) 6-8 36/65 (7 exc)
+mirror  ltx13b  curved 124/135 (9 exc) straight 14/50 (22 exc) p=1.9e-17 | bend down 35/44 (4 exc) up 89/91 (5 exc) p=0.0007 | curved seeds0-2 60/66 (6 exc) 6-8 64/69 (3 exc)
+mirror  ltx2b   curved 64/127 (17 exc) straight 1/55 (17 exc) p=3.3e-12 | bend down 33/40 (8 exc) up 31/87 (9 exc) p=9.7e-07 | curved seeds0-2 34/65 (7 exc) 6-8 30/62 (10 exc)
+matched ltx13b         down 54/62 (10 exc) up 63/64 (8 exc) p=0.016
+matched ltx2b          down 52/58 (14 exc) up 22/63 (9 exc) p=2.7e-10
+matched ltx13b_neutral down 26/30 (6 exc) up 31/32 (4 exc) p=0.19
+segment ltx13b  L0: 42/44 (4 exc)  L28: 32/32 (16 exc)  L56: 13/14 (34 exc)  L112: 17/32 (16 exc)  L168: 10/34 (14 exc)
+segment ltx2b   L0: 28/43 (5 exc)  L28: 23/32 (16 exc)  L56: 27/38 (10 exc)  L112: 15/33 (15 exc)  L168: 3/35 (13 exc)
+layouts ltx2b   curved 75/124 (20 exc) straight 4/31 (5 exc) p=1.2e-06
+   heading left 26/40 (8 exc)  turn+1 12/22 (2 exc)  turn-1 14/18 (6 exc)
+   heading +15  23/41 (7 exc)  turn+1 15/19 (5 exc)  turn-1 8/22 (2 exc)
+   heading -15  26/43 (5 exc)  turn+1 17/22 (2 exc)  turn-1 9/21 (3 exc)

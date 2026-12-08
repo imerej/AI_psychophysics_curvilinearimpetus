@@ -2,6 +2,7 @@
 # One-time setup on the pod (re-runnable): two Python environments on the pod's /workspace disk.
 #   gen: diffusers + transformers (LTX, Wan, Cosmos, V-JEPA)     vlm: vLLM (Qwen / InternVL)
 set -e
+exec 9>/workspace/.setup.lock; flock 9          # one setup at a time, even if started twice
 export UV_CACHE_DIR=/workspace/.uv-cache
 pip install -q uv
 if [ ! -f /workspace/venv-gen/.ok ]; then
