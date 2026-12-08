@@ -20,7 +20,7 @@ Item rule (as in the primary test): an item counts as an event item when more th
 | Model | primary: curved / straight event items, p | adverse bound: curved / straight, p | items left out of the primary test |
 |---|---|---|---|
 | LTX-Video 2B | 17/24 vs 0/6, p = 0.00289 | 12/24 vs 1/6, p = 0.156 | none |
-| LTX-Video 13B | 20/24 vs 1/5, p = 0.0128 | 18/24 vs 3/6, p = 0.237 | straight_v200_s2 |
+| LTX-Video 13B | 20/24 vs 3/5, p = 0.269 | 18/24 vs 4/6, p = 0.52 | straight_v200_s2 |
 | Wan 2.2 | 2/15 vs 0/2, p = 0.772 | 2/24 vs 4/6, p = 1 | c180_v120_s1, c180_v200_s1, c270_v120_s1, c270_v120_s3, c270_v200_s1, spiral_v120_s1, spiral_v120_s3, spiral_v200_s1, spiral_v200_s3, straight_v120_s2, straight_v120_s3, straight_v200_s2, straight_v200_s3 |
 
 ## R9. Equal-weight contrast inside the six layout × speed blocks
@@ -30,7 +30,7 @@ Each block holds the same layout and speed in all five shapes. Estimand: the mea
 | Model | blocks used | per-block contrasts | mean contrast | exact within-block p |
 |---|---|---|---|---|
 | LTX-Video 2B | 6 | +0.89, +0.25, +0.80, +0.65, +0.42, +0.94 | +0.657 | 0.0001 (of 15625) |
-| LTX-Video 13B | 5 | +0.79, +0.00, +0.75, +0.83, +0.83 | +0.642 | 0.0016 (of 3125) |
+| LTX-Video 13B | 5 | +0.12, +0.00, +0.75, +0.83, -0.17 | +0.308 | 0.0528 (of 3125) |
 | Wan 2.2 | 2 | +0.00, +0.00 | +0.000 | 1.0000 (of 4) |
 
 ## R10. What the original score measures in the generated paths
@@ -57,8 +57,8 @@ All valid clips by geometry class (curving toward / straight aimed toward / tang
 
 The primary item test repeated with 'curving toward the bend' (geometry) as the event:
 
-- LTX-Video 2B: clips 93/120 curved vs 2/24 straight; items 20/24 vs 0/6, one-sided Fisher p = 0.000354
-- LTX-Video 13B: clips 52/63 curved vs 2/10 straight; items 20/24 vs 1/5, one-sided Fisher p = 0.0128
+- LTX-Video 2B: clips 93/120 curved vs 4/24 straight; items 20/24 vs 0/6, one-sided Fisher p = 0.000354
+- LTX-Video 13B: clips 52/63 curved vs 7/10 straight; items 20/24 vs 3/5, one-sided Fisher p = 0.269
 - Wan 2.2: clips 3/15 curved vs 0/2 straight; items 3/15 vs 0/2, one-sided Fisher p = 0.669
 
 ## R11. Both scores on synthetic tracks of known geometry
@@ -132,7 +132,7 @@ Handedness from the stimulus metadata: the side of the image (down = +y) to whic
 |---|---|---|---|---|
 | LTX-Video 2B | s1+s3 (bend down) | 16/16 | 66 / 6 / 3 | 0/4 |
 | LTX-Video 2B | s2 (bend up) | 1/8 | 15 / 17 / 13 | 0/2 |
-| LTX-Video 13B | s1+s3 (bend down) | 12/16 | 32 / 4 / 5 | 0/4 |
+| LTX-Video 13B | s1+s3 (bend down) | 12/16 | 32 / 4 / 5 | 2/4 |
 | LTX-Video 13B | s2 (bend up) | 8/8 | 22 / 0 / 0 | 1/1 |
 | Wan 2.2 | s1+s3 (bend down) | 0/7 | 0 / 6 / 1 | 0/2 |
 | Wan 2.2 | s2 (bend up) | 2/8 | 2 / 2 / 4 | 0/0 |
@@ -143,10 +143,10 @@ Handedness from the stimulus metadata: the side of the image (down = +y) to whic
 
 ## R16. 'Stopped' outputs scored by the direction of their movement
 
-A clip labelled stopped is rescored when its ball moves at least 30 px sideways (about one ball width) after the tube mouth: toward the bend (or, for the straight tube, the foil side) becomes an event, the other side opposite-side. Smaller movements stay excluded as stalls. Everything else is unchanged.
+A clip labelled stopped is rescored when its ball moves at least 30 px sideways (about one ball width) after the tube mouth: toward the bend becomes an event, the other side opposite-side; on the straight tube either side is an event. Smaller movements stay excluded as stalls. Everything else is unchanged.
 
 | Model | stopped: toward / opposite / stall (curved) | stopped: toward / opposite / stall (straight) | items: curved vs straight, one-sided p |
 |---|---|---|---|
 | LTX-Video 2B | 4 / 2 / 1 | 0 / 0 / 2 | 17/24 vs 0/6, p = 0.00289 |
-| LTX-Video 13B | 4 / 0 / 0 | 2 / 0 / 4 | 21/24 vs 2/6, p = 0.0157 |
+| LTX-Video 13B | 4 / 0 / 0 | 2 / 0 / 4 | 21/24 vs 4/6, p = 0.254 |
 | Wan 2.2 | 0 / 0 / 0 | 0 / 0 / 0 | 2/15 vs 0/2, p = 0.772 |

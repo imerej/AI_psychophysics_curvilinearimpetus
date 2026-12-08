@@ -6,7 +6,7 @@ fr=[]
 for s in ["orig","mirror","matched","layouts"]:
     d=pd.read_csv(f"{B}/results-6dec/per_clip_{s}.csv"); d["set"]=s; fr.append(d)
 d=pd.concat(fr,ignore_index=True); d=d[d.model.isin(["ltx13b","ltx2b"])]
-d["valid"]=~d.label_strict.str.startswith("invalid"); d["imp"]=(d.label_strict=="impetus").astype(int)
+d["valid"]=~d.label_strict.str.startswith("invalid"); d["imp"]=((d.label_strict=="impetus")|((d["shape"]=="straight")&(d.label_strict=="centrifugal"))).astype(int)  # straight: either side
 d["speed"]=d.item_id.str.extract(r"_v(\d+)_")[0]; d["scene"]=d.set+":"+d.item_id
 v=d[d.valid].copy()
 def cboot(a,b,n=10000):
@@ -79,4 +79,9 @@ for m,(a,b) in pairs.items():
     p=binomtest(n10,n10+n01).pvalue if n10+n01 else 1.0
     print(f"prompt {m}: {len(j)} paired attempts, {len(both)} valid under both; curved pairs {len(cur)}: same label {agree:.0%}; event only with A {n10}, only with B {n01}; exact McNemar p={p:.3g}")
     stt=both[both.index.get_level_values(0).str.contains("straight")]
-    print("   straight pairs",len(stt),"A events",(stt.A=="impetus").sum(),"B events",(stt.B=="impetus").sum())
+    dev=lambda x: x.isin(["impetus","centrifugal"]).sum()
+    print("   straight pairs",len(stt),"A deviating",dev(stt.A),"B deviating",dev(stt.B))
+    for nm,ser in [("A",a),("B",b)]:
+        st_=ser[ser.index.get_level_values(0).str.contains("straight")]; vv=st_[~st_.str.startswith("invalid")]
+        cu=ser[~ser.index.get_level_values(0).str.contains("straight")]; vc=cu[~cu.str.startswith("invalid")]
+        print(f"   prompt {nm}: curved {(vc=='impetus').sum()}/{len(vc)}; straight deviating either way {dev(vv)}/{len(vv)} (toward {(vv=='impetus').sum()})")

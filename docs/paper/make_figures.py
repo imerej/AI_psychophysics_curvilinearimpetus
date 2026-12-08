@@ -51,7 +51,7 @@ VALID = ["impetus", "no_bias", "centrifugal"]
 gens = {"LTX-Video 2B": l2, "LTX-Video 13B": big[big.model == "ltx13b"], "Wan 2.2 A14B": big[big.model == "wan22"]}
 rates = {}
 for name, d in gens.items():
-    v = d[d.label_strict.isin(VALID)].assign(imp=lambda x: x.label_strict == "impetus")
+    v = d[d.label_strict.isin(VALID)].assign(imp=lambda x: (x.label_strict == "impetus") | ((x["shape"] == "straight") & (x.label_strict == "centrifugal")))   # straight: either side
     rates[name] = {s: (int(v[v["shape"] == s].imp.sum()), int((v["shape"] == s).sum())) for s in SHAPES}
     cur = v[v["shape"] != "straight"]; st = v[v["shape"] == "straight"]
     clip_p = fisher_exact([[cur.imp.sum(), len(cur) - cur.imp.sum()], [st.imp.sum(), len(st) - st.imp.sum()]], alternative="greater").pvalue
@@ -149,7 +149,7 @@ x = np.arange(5); off = {"LTX-Video 2B": -0.2, "LTX-Video 13B": 0.0, "Wan 2.2 A1
 ax = axs[0]; stats["fig3_item_ci"] = {}
 off = {"LTX-Video 2B": -0.12, "LTX-Video 13B": 0.12}
 for nm, cc, mk in series[:2]:
-    d = gens[nm]; v = d[d.label_strict.isin(VALID)].assign(imp=lambda q: q.label_strict == "impetus")
+    d = gens[nm]; v = d[d.label_strict.isin(VALID)].assign(imp=lambda q: (q.label_strict == "impetus") | ((q["shape"] == "straight") & (q.label_strict == "centrifugal")))
     for i, s_ in enumerate(SHAPES):
         vs = v[v["shape"] == s_]
         if len(vs) == 0: continue
@@ -158,7 +158,7 @@ for nm, cc, mk in series[:2]:
         ax.errorbar(x[i] + off[nm], p * 100, yerr=[[max(0, (p - lo) * 100)], [max(0, (hi - p) * 100)]], fmt=mk, color=cc,
                     ms=4.5 if n >= 5 else 3, mfc=cc if n >= 5 else "white", elinewidth=0.9, capsize=0, label=nm if i == 0 else None)
 ax.set_xticks(x); ax.set_xticklabels([SL[q] for q in SHAPES]); ax.set_ylim(-5, 105); ax.set_yticks([0, 25, 50, 75, 100])
-ax.set_ylabel("% valid clips toward the bend")
+ax.set_ylabel("% valid clips deviating")
 ax.yaxis.grid(True, color=GRID, lw=0.5); ax.set_axisbelow(True)
 ax.legend(fontsize=7, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2)
 ax.set_title("Deviation toward the bend among valid clips, by tube shape", fontsize=8.5, loc="left", color=INK)

@@ -46,7 +46,7 @@ l2 = l2[(l2.model == "ltx") & (l2["mode"] == "clip")].copy(); l2["model"] = "ltx
 gen = pd.concat([l2, big], ignore_index=True)
 gen["curved"] = gen["shape"] != "straight"
 gen["valid"] = gen.label_strict.isin(VALID)
-gen["event"] = gen.label_strict == "impetus"
+gen["event"] = (gen.label_strict == "impetus") | (~gen.curved & (gen.label_strict == "centrifugal"))   # straight: either side
 gen["layout"] = gen.item_id.str.split("_").str[-1]
 gen["block"] = gen.speed.astype(str) + "_" + gen.layout
 
@@ -220,7 +220,8 @@ for k, x in R["R10"].items():
 md.append("\nThe primary item test repeated with 'curving toward the bend' (geometry) as the event:\n")
 R["R10"]["item_test"] = {}
 for m in NAMES:
-    g = G[G.model == m].copy(); g["ev"] = g.tax == "curving toward bend"
+    g = G[G.model == m].copy()
+    g["ev"] = (g.tax == "curving toward bend") | (~g.curved & (g.tax == "curving outward"))   # straight: curving either way
     it = g.groupby(["item_id", "curved"]).ev.agg(["sum", "count"]).reset_index(); it["maj"] = it["sum"] / it["count"] > .5
     c, s = it[it.curved], it[~it.curved]
     p = fisher_greater(int(c.maj.sum()), int((~c.maj).sum()), int(s.maj.sum()), int((~s.maj).sum()))
@@ -479,8 +480,8 @@ for m in NAMES:
 EXC = 30.0   # px of sideways excursion after the mouth, about one ball width in the 768-px frames
 md.append("\n## R16. 'Stopped' outputs scored by the direction of their movement\n")
 md.append(f"A clip labelled stopped is rescored when its ball moves at least {EXC:.0f} px sideways (about one ball width) "
-          "after the tube mouth: toward the bend (or, for the straight tube, the foil side) becomes an event, the other side "
-          "opposite-side. Smaller movements stay excluded as stalls. Everything else is unchanged.\n")
+          "after the tube mouth: toward the bend becomes an event, the other side "
+          "opposite-side; on the straight tube either side is an event. Smaller movements stay excluded as stalls. Everything else is unchanged.\n")
 md.append("| Model | stopped: toward / opposite / stall (curved) | stopped: toward / opposite / stall (straight) | items: curved vs straight, one-sided p |\n|---|---|---|---|")
 R["R16"] = {}
 
@@ -502,6 +503,7 @@ sel = g2.label_strict == "invalid_stopped"
 g2.loc[sel, "stop_dir"] = [stopped_dir(r) for _, r in g2[sel].iterrows()]
 g2.loc[g2.stop_dir == "toward", ["valid", "event"]] = [True, True]
 g2.loc[g2.stop_dir == "opposite", ["valid", "event"]] = [True, False]
+g2.loc[(g2.stop_dir == "opposite") & ~g2.curved, "event"] = True   # straight tube: either side is a deviation
 for m in NAMES:
     d = g2[g2.model == m]
     cnt = {c: [int(((d.stop_dir == k) & (d.curved == c)).sum()) for k in ["toward", "opposite", "stall"]] for c in [True, False]}

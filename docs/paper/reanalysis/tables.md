@@ -7,7 +7,7 @@ Made by `reanalyze.py` from saved outputs only.
 | Model | curved rate [item-bootstrap 95% CI] | straight rate [CI] | difference [CI] | item permutation p (one-sided) | item majority Fisher p |
 |---|---|---|---|---|---|
 | LTX-Video 2B | 0.68 [0.54, 0.80] | 0.04 [0.00, 0.13] | 0.63 [0.48, 0.78] | 0.0001 | 17/24 vs 0/6, p = 0.003 |
-| LTX-Video 13B | 0.86 [0.75, 0.95] | 0.20 [0.00, 0.60] | 0.66 [0.22, 0.93] | 0.0004 | 20/24 vs 1/5, p = 0.013 |
+| LTX-Video 13B | 0.86 [0.75, 0.95] | 0.50 [0.11, 0.89] | 0.36 [-0.03, 0.75] | 0.0183 | 20/24 vs 3/5, p = 0.269 |
 | Wan 2.2 | 0.13 [0.00, 0.33] | 0.00 [0.00, 0.00] | 0.13 [0.00, 0.33] | 0.7688 | 2/15 vs 0/2, p = 0.772 |
 
 ## R2. Sensitivity to exclusions
@@ -15,7 +15,7 @@ Made by `reanalyze.py` from saved outputs only.
 | Model | strict (paper) curved / straight | lenient: no scene check | worst case: excluded curved = not curving, excluded straight = curving | worst-case Fisher p (clip level) |
 |---|---|---|---|---|
 | LTX-Video 2B | 81/120 (68%) / 1/24 (4%) | 91/133 (68%) / 2/30 (7%) | 81/144 (56%) / 13/36 (36%) | 0.024 |
-| LTX-Video 13B | 54/63 (86%) / 2/10 (20%) | 58/67 (87%) / 2/11 (18%) | 54/72 (75%) / 10/18 (56%) | 0.093 |
+| LTX-Video 13B | 54/63 (86%) / 5/10 (50%) | 58/67 (87%) / 5/11 (45%) | 54/72 (75%) / 13/18 (72%) | 0.51 |
 | Wan 2.2 | 2/15 (13%) / 0/2 (0%) | 4/24 (17%) / 0/2 (0%) | 2/24 (8%) / 4/6 (67%) | 1 |
 
 ## R3. Sensitivity to the 5° threshold (strictly valid clips, keeps curving = bend > threshold)
@@ -23,7 +23,7 @@ Made by `reanalyze.py` from saved outputs only.
 | Model | 2.5°: curved / straight | 5°: curved / straight | 10°: curved / straight | 15°: curved / straight | 20°: curved / straight | 30°: curved / straight |
 |---|---|---|---|---|---|---|
 | LTX-Video 2B | 72% / 4% | 68% / 4% | 56% / 4% | 49% / 0% | 38% / 0% | 28% / 0% |
-| LTX-Video 13B | 86% / 20% | 86% / 20% | 75% / 20% | 71% / 20% | 68% / 20% | 60% / 10% |
+| LTX-Video 13B | 86% / 60% | 86% / 50% | 75% / 50% | 71% / 50% | 68% / 50% | 60% / 40% |
 | Wan 2.2 | 13% / 0% | 13% / 0% | 0% / 0% | 0% / 0% | 0% / 0% | 0% / 0% |
 
 ## R4. Consistency across seeds and across model size

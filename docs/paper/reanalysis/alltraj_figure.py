@@ -37,8 +37,9 @@ for i, (mdl, name) in enumerate([("ltx13b", "LTX-Video 13B"), ("ltx2b", "LTX-Vid
             if v: ax.plot(q[:, 0], q[:, 1], color=col.get(r["label_strict"], "#999"), lw=.8, alpha=.6)
         ax.axhline(0, color="#1a7f37", lw=1.4); ax.set_xlim(-10, 300); ax.set_ylim(-120, 220)
         val = [r for r in g if not r["label_strict"].startswith("invalid")]
-        k = sum(r["label_strict"] == "impetus" for r in val)
-        ax.text(.97, .04, f"{k}/{len(val)} toward ({k / max(len(val), 1):.0%})", transform=ax.transAxes, ha="right", fontsize=8)
+        dev = ("impetus", "centrifugal") if sh == "straight" else ("impetus",)   # straight: deviating either way
+        k = sum(r["label_strict"] in dev for r in val)
+        ax.text(.97, .04, f"{k}/{len(val)} {'deviating' if sh == 'straight' else 'toward'} ({k / max(len(val), 1):.0%})", transform=ax.transAxes, ha="right", fontsize=8)
         if i == 0: ax.set_title(title, fontsize=10)
         if j == 0: ax.set_ylabel(name + "\n+ toward the bend (px)", fontsize=9)
         if i == 1: ax.set_xlabel("along exit tangent (px)", fontsize=8)
